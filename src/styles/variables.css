@@ -53,6 +53,7 @@
   --transition: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+:root[data-theme='dark'],
 [data-theme='dark'] {
   --bg-page: #081228;
   --bg-surface: #0F1E3F;

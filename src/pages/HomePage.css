@@ -2,7 +2,7 @@
   position: relative;
   background-color: #081228;
   color: #FFFFFF;
-  padding: 8.25rem 0 6.5rem;
+  padding: 4.5rem 0 6.25rem;
   overflow: hidden;
   border-bottom: 3px solid #C9A34E;
 }
@@ -523,7 +523,7 @@
 
 @media (max-width: 640px) {
   .hero-section {
-    padding: 5.75rem 0 3.75rem;
+    padding: 3rem 0 3.75rem;
   }
   .stats-band {
     margin-top: -1.75rem;

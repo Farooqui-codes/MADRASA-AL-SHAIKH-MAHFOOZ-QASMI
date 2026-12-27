@@ -282,7 +282,7 @@ export default function AdmissionPage() {
           <form onSubmit={handleGoPreview} style={{ display: 'grid', gap: '1.75rem' }}>
             {/* Personal Information */}
             <section className="card card-gold">
-              <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--navy)' }}>
+              <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--text-primary)' }}>
                 1. Student Personal Information
               </h2>
               <div className="form-grid-3">
@@ -420,7 +420,7 @@ export default function AdmissionPage() {
 
             {/* Parent / Guardian Information */}
             <section className="card card-gold">
-              <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--navy)' }}>
+              <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--text-primary)' }}>
                 2. Parent / Guardian Information
               </h2>
               <div className="form-grid-3">
@@ -505,7 +505,7 @@ export default function AdmissionPage() {
 
             {/* Educational Information */}
             <section className="card card-gold">
-              <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--navy)' }}>
+              <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--text-primary)' }}>
                 3. Educational Information
               </h2>
               <div className="form-grid">
@@ -579,7 +579,7 @@ export default function AdmissionPage() {
             {/* Document Uploads */}
             <section className="card card-gold">
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
-                <h2 style={{ fontSize: '1.5rem', margin: 0, color: 'var(--navy)' }}>
+                <h2 style={{ fontSize: '1.5rem', margin: 0, color: 'var(--text-primary)' }}>
                   4. Secure Document Uploads
                 </h2>
                 <span className="badge badge-success">

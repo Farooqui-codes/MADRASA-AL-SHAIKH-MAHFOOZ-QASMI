@@ -109,7 +109,8 @@ export default function Navbar({ transparentOverHero = false }) {
             type="button"
             className="theme-toggle-btn"
             onClick={toggleTheme}
-            aria-label="Toggle color theme"
+            aria-label={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+            aria-pressed={theme === 'dark'}
             title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
           >
             {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
@@ -164,6 +165,15 @@ export default function Navbar({ transparentOverHero = false }) {
                 </button>
               ))}
               <div className="mobile-drawer-ctas">
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  style={{ color: '#F8F6EF', borderColor: 'rgba(201, 163, 78, 0.55)' }}
+                  onClick={() => toggleTheme()}
+                >
+                  {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+                  {theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+                </button>
                 <Link
                   to="/admission"
                   className="btn btn-gold"

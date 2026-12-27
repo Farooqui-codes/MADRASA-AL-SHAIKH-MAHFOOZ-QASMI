@@ -158,7 +158,9 @@ export default function DashboardShell({
                 type="button"
                 className="theme-toggle-btn"
                 onClick={toggleTheme}
-                aria-label="Toggle theme"
+                aria-label={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+                aria-pressed={theme === 'dark'}
+                title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
               >
                 {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
               </button>
