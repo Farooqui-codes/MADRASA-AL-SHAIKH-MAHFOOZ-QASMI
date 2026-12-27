@@ -834,7 +834,7 @@ export const DEMO_GALLERY = [
     title: 'Maktaba & Classical Islamic Reference Wing',
     caption: 'Quiet study and reference environment for Tafsir, Hadith, and Fiqh.',
     category: 'Facilities',
-    url: '/images/gallery-campus.jpg'
+    url: '/images/gallery-library.jpg'
   }
 ];
 
