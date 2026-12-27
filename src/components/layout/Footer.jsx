@@ -131,6 +131,16 @@ export default function Footer({ siteContent = DEFAULT_SITE_CONTENT }) {
                   <Shield size={14} color="#C9A34E" /> Administration Login
                 </Link>
               </li>
+              <li>
+                <Link to="/terms" style={footerLinkStyle}>
+                  Terms & Conditions
+                </Link>
+              </li>
+              <li>
+                <Link to="/privacy" style={footerLinkStyle}>
+                  Privacy Policy
+                </Link>
+              </li>
             </ul>
           </div>
 

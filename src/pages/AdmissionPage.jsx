@@ -651,7 +651,15 @@ export default function AdmissionPage() {
                     <strong>Parent Privacy & Optional Aadhaar Consent:</strong> Aadhaar details are
                     strictly optional and only collected with explicit parent/guardian consent for
                     institutional verification. All uploaded documents are stored privately and never
-                    exposed publicly.
+                    exposed publicly. Read our{' '}
+                    <Link to="/privacy" style={{ color: 'var(--emerald)', fontWeight: 600, textDecoration: 'underline' }}>
+                      Privacy Policy
+                    </Link>{' '}
+                    and{' '}
+                    <Link to="/terms" style={{ color: 'var(--emerald)', fontWeight: 600, textDecoration: 'underline' }}>
+                      Terms & Conditions
+                    </Link>
+                    .
                   </span>
                 </label>
                 {errors.aadhaarConsentGiven && (

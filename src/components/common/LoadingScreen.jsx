@@ -2,10 +2,15 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import MadrasaLogo from './MadrasaLogo';
 
-export function LoadingScreen({ message = 'Loading Madrasa Platform...' }) {
+export function LoadingScreen({
+  message = 'Preparing Your Educational Portal...',
+  durationSeconds = 3
+}) {
   return (
-    <div
+    <motion.div
       className="islamic-pattern-dark"
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.45, ease: 'easeOut' } }}
       style={{
         minHeight: '100vh',
         display: 'flex',
@@ -16,24 +21,26 @@ export function LoadingScreen({ message = 'Loading Madrasa Platform...' }) {
         backgroundColor: '#081228',
         color: '#F8F6EF',
         padding: '2rem',
-        textAlign: 'center'
+        textAlign: 'center',
+        position: 'fixed',
+        inset: 0,
+        zIndex: 9500
       }}
     >
-      {/* Steady Circular Logo Centered Inside Smooth Rotating Gold & Emerald Ring */}
+      {/* Steady Circular Logo Centered Inside Smooth Rotating Gold & Emerald Rings */}
       <div
         style={{
           position: 'relative',
-          width: '132px',
-          height: '132px',
+          width: '138px',
+          height: '138px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center'
         }}
       >
-        {/* Outer Rotating Gold Arc */}
         <motion.div
           animate={{ rotate: 360 }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: 'linear' }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }}
           style={{
             position: 'absolute',
             inset: 0,
@@ -41,77 +48,90 @@ export function LoadingScreen({ message = 'Loading Madrasa Platform...' }) {
             border: '3px solid rgba(201, 163, 78, 0.18)',
             borderTopColor: '#E5CA84',
             borderRightColor: '#C9A34E',
-            boxShadow: '0 0 24px rgba(201, 163, 78, 0.22)'
+            boxShadow: '0 0 26px rgba(201, 163, 78, 0.22)'
           }}
         />
 
-        {/* Inner Counter-Rotating Emerald Accent Ring */}
         <motion.div
           animate={{ rotate: -360 }}
-          transition={{ duration: 3.2, repeat: Infinity, ease: 'linear' }}
+          transition={{ duration: 3.4, repeat: Infinity, ease: 'linear' }}
           style={{
             position: 'absolute',
-            inset: '8px',
+            inset: '9px',
             borderRadius: '50%',
-            border: '2px solid rgba(7, 88, 61, 0.25)',
+            border: '2px solid rgba(7, 88, 61, 0.28)',
             borderBottomColor: '#0E7A56'
           }}
         />
 
-        {/* Exact Original Transparent Madrasa Logo */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
+          initial={{ opacity: 0, scale: 0.88 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.4 }}
+          transition={{ duration: 0.55 }}
           style={{ position: 'relative', zIndex: 2 }}
         >
-          <MadrasaLogo size={96} />
+          <MadrasaLogo size={98} />
         </motion.div>
       </div>
 
       <div>
-        <div
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.15 }}
           className="arabic-text"
-          style={{ color: '#E5CA84', fontSize: '1.2rem', marginBottom: '0.2rem' }}
+          style={{ color: '#E5CA84', fontSize: '1.25rem', marginBottom: '0.2rem' }}
         >
           مَدْرَسَةُ الشَّيْخ مَحْفُوْظ الْقَاسِمِي
-        </div>
-        <h3
+        </motion.div>
+
+        <motion.h3
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.25 }}
           style={{
             fontFamily: 'var(--font-serif)',
-            fontSize: 'clamp(1.35rem, 3vw, 1.7rem)',
+            fontSize: 'clamp(1.35rem, 3vw, 1.75rem)',
             color: '#FFFFFF',
-            marginBottom: '0.35rem'
+            marginBottom: '0.3rem'
           }}
         >
           Madrasa Al Shaikh Mahfooz Qasmi
-        </h3>
-        <p style={{ color: '#CBD5E1', fontSize: '0.88rem', margin: '0 0 0.9rem' }}>{message}</p>
+        </motion.h3>
 
-        {/* Smooth Gold Shimmer Bar */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.35 }}
+          style={{ color: '#CBD5E1', fontSize: '0.88rem', margin: '0 0 1rem' }}
+        >
+          {message}
+        </motion.p>
+
+        {/* Smooth 3-Second Progress Fill Bar */}
         <div
           style={{
-            width: '180px',
-            height: '3px',
+            width: '210px',
+            height: '4px',
             margin: '0 auto',
             borderRadius: '999px',
-            background: 'rgba(255,255,255,0.12)',
+            background: 'rgba(255,255,255,0.14)',
             overflow: 'hidden'
           }}
         >
           <motion.div
-            animate={{ x: ['-100%', '180%'] }}
-            transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+            initial={{ width: '0%' }}
+            animate={{ width: '100%' }}
+            transition={{ duration: durationSeconds, ease: [0.22, 1, 0.36, 1] }}
             style={{
-              width: '55%',
               height: '100%',
               borderRadius: '999px',
-              background: 'linear-gradient(90deg, transparent, #E5CA84, #C9A34E, transparent)'
+              background: 'linear-gradient(90deg, #0E7A56, #C9A34E, #E5CA84)'
             }}
           />
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
