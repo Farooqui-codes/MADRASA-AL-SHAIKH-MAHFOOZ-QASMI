@@ -251,11 +251,11 @@ export default function HomePage() {
           <p className="stats-live-note">
             {usingDemoFallback ? (
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                <FlaskConical size={13} color="#C9A34E" /> Demo Showcase Counters (Synchronizes with
-                live Firestore once Firebase `.env` is connected)
+                <FlaskConical size={13} color="#C9A34E" /> Demo Institutional Overview • Malegaon
+                Campus (2026)
               </span>
             ) : (
-              'Live Institutional Counters — Synchronized with Madrasa Firestore Records'
+              'Live Institutional Counters — Synchronized with Madrasa Database'
             )}
           </p>
         </div>
