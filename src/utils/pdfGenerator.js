@@ -51,7 +51,7 @@ export function generateTabularPdf({
   columns,
   rows,
   filename = 'MSMQ-Report.pdf',
-  logoSrc = '/images/madrasa-logo.jpg'
+  logoSrc = '/images/madrasa-logo.png'
 }) {
   const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   const pageWidth = pdf.internal.pageSize.getWidth();
@@ -67,7 +67,7 @@ export function generateTabularPdf({
     try {
       const img = new Image();
       img.src = logoSrc;
-      pdf.addImage(img, 'JPEG', 10, 2.5, 19, 19);
+      pdf.addImage(img, 'PNG', 10, 2.5, 19, 19);
     } catch {
       // Ignore if image not loaded synchronously
     }

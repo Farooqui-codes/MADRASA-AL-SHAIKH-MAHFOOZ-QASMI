@@ -1,11 +1,13 @@
 import React from 'react';
 import { FileSpreadsheet, FileText } from 'lucide-react';
 import { useToast } from '../../contexts/ToastContext';
+import { useDemo } from '../../contexts/DemoContext';
 import { exportRowsToCsv, formatDate } from '../../utils/formatters';
 import { generateTabularPdf } from '../../utils/pdfGenerator';
 import { fetchAttendanceByMonth, fetchExamResults } from '../../services/adminService';
 
 export default function AdminReportsTab({ students = [], admissions = [], progressList = [] }) {
+  const { demoActive, demoStore } = useDemo();
   const toast = useToast();
 
   const downloadStudentsReport = (type) => {
@@ -83,7 +85,9 @@ export default function AdminReportsTab({ students = [], admissions = [], progre
 
   const downloadAttendanceReport = async (type) => {
     const month = new Date().toISOString().slice(0, 7);
-    const recs = await fetchAttendanceByMonth(month);
+    const recs = demoActive
+      ? demoStore.attendance.filter((r) => r.month === month)
+      : await fetchAttendanceByMonth(month);
     const cols = ['Student ID', 'Student Name', 'Program', 'Date', 'Status', 'Remarks'];
     const rows = recs.map((r) => [r.studentId, r.studentName, r.program || '—', r.date, r.status, r.remarks || '']);
     if (type === 'csv') exportRowsToCsv(`MSMQ-Attendance-${month}.csv`, cols, rows);
@@ -100,7 +104,7 @@ export default function AdminReportsTab({ students = [], admissions = [], progre
   };
 
   const downloadAcademicReport = async (type) => {
-    const results = await fetchExamResults();
+    const results = demoActive ? demoStore.examResults : await fetchExamResults();
     const cols = ['Student ID', 'Student Name', 'Exam', 'Score', 'Percentage', 'Grade'];
     const rows =
       results.length > 0

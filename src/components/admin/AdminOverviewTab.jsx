@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import {
   Users,
   UserCheck,
@@ -24,6 +25,7 @@ import {
 } from 'recharts';
 import { formatDateTime } from '../../utils/formatters';
 import StatusBadge from '../common/StatusBadge';
+import { AnimatedCounter } from '../common/MotionPrimitives';
 
 const CHART_COLORS = ['#07583D', '#C9A34E', '#101F43', '#A61B1B'];
 
@@ -54,6 +56,7 @@ export default function AdminOverviewTab({
   const admissionChartData = [
     { name: 'Submitted', value: admissions.filter((a) => a.status === 'Submitted').length },
     { name: 'Under Review', value: admissions.filter((a) => a.status === 'Under Review').length },
+    { name: 'Docs Needed', value: admissions.filter((a) => a.status === 'Documents Required').length },
     { name: 'Approved', value: approvedAdmissions },
     { name: 'Rejected', value: admissions.filter((a) => a.status === 'Rejected').length }
   ].filter((d) => d.value > 0);
@@ -88,23 +91,25 @@ export default function AdminOverviewTab({
 
       {/* Stat Cards */}
       <div className="stat-grid">
-        <KpiCard icon={Users} label="Total Student Records" value={students.length} color="#101F43" />
-        <KpiCard icon={UserCheck} label="Currently Studying" value={activeStudents} color="#07583D" />
-        <KpiCard icon={Award} label="Farigh / Graduated" value={farighStudents} color="#C9A34E" />
+        <KpiCard icon={Users} label="Total Student Records" value={students.length} color="#101F43" delay={0} />
+        <KpiCard icon={UserCheck} label="Currently Studying" value={activeStudents} color="#07583D" delay={0.04} />
+        <KpiCard icon={Award} label="Farigh / Graduated" value={farighStudents} color="#C9A34E" delay={0.08} />
         <KpiCard
           icon={FileClock}
           label="Pending Admissions"
           value={pendingAdmissions}
           color="#946200"
+          delay={0.12}
           onClick={() => onNavigateTab('admissions')}
         />
-        <KpiCard icon={FileCheck2} label="Approved Admissions" value={approvedAdmissions} color="#07583D" />
-        <KpiCard icon={GraduationCap} label="Teachers (Asatizah)" value={teachers.length} color="#101F43" />
+        <KpiCard icon={FileCheck2} label="Approved Admissions" value={approvedAdmissions} color="#07583D" delay={0.16} />
+        <KpiCard icon={GraduationCap} label="Teachers (Asatizah)" value={teachers.length} color="#101F43" delay={0.2} />
         <KpiCard
           icon={BookOpen}
           label="Active Programs"
           value={programs.filter((p) => p.isActive !== false).length}
           color="#07583D"
+          delay={0.24}
         />
       </div>
 
@@ -115,7 +120,7 @@ export default function AdminOverviewTab({
           <div style={{ width: '100%', height: 260 }}>
             <ResponsiveContainer>
               <BarChart data={studentStatusData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(201,163,78,0.2)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(201,163,78,0.22)" />
                 <XAxis dataKey="name" />
                 <YAxis allowDecimals={false} />
                 <Tooltip />
@@ -232,9 +237,12 @@ export default function AdminOverviewTab({
   );
 }
 
-function KpiCard({ icon: Icon, label, value, color, onClick }) {
+function KpiCard({ icon: Icon, label, value, color, delay = 0, onClick }) {
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay }}
       className="card card-gold card-hover"
       onClick={onClick}
       style={{
@@ -260,13 +268,13 @@ function KpiCard({ icon: Icon, label, value, color, onClick }) {
         <Icon size={22} />
       </div>
       <div>
-        <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.75rem', fontWeight: 700, lineHeight: 1 }}>
-          {value}
+        <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.8rem', fontWeight: 700, lineHeight: 1 }}>
+          <AnimatedCounter value={value} />
         </div>
         <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600, marginTop: '0.2rem' }}>
           {label}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

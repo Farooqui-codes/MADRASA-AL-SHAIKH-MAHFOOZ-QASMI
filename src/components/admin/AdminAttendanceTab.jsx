@@ -3,6 +3,7 @@ import { CalendarCheck2, Save, Download } from 'lucide-react';
 import EmptyState from '../common/EmptyState';
 import { useToast } from '../../contexts/ToastContext';
 import { useAuth } from '../../contexts/AuthContext';
+import { useDemo } from '../../contexts/DemoContext';
 import {
   fetchAttendanceByDate,
   fetchAttendanceByMonth,
@@ -19,6 +20,7 @@ export default function AdminAttendanceTab({ students = [] }) {
   const [saving, setSaving] = useState(false);
 
   const { user } = useAuth();
+  const { demoActive, demoStore, setDemoStore } = useDemo();
   const toast = useToast();
 
   const activeStudents = useMemo(
@@ -35,6 +37,15 @@ export default function AdminAttendanceTab({ students = [] }) {
   );
 
   useEffect(() => {
+    if (demoActive) {
+      const recs = demoStore.attendance.filter((r) => r.date === selectedDate);
+      const map = {};
+      recs.forEach((r) => {
+        map[r.studentId] = { status: r.status, remarks: r.remarks || '' };
+      });
+      setDailyMap(map);
+      return;
+    }
     fetchAttendanceByDate(selectedDate).then((recs) => {
       const map = {};
       recs.forEach((r) => {
@@ -42,11 +53,15 @@ export default function AdminAttendanceTab({ students = [] }) {
       });
       setDailyMap(map);
     });
-  }, [selectedDate]);
+  }, [selectedDate, demoActive, demoStore.attendance]);
 
   useEffect(() => {
+    if (demoActive) {
+      setMonthlyRecords(demoStore.attendance.filter((r) => r.month === selectedMonth));
+      return;
+    }
     fetchAttendanceByMonth(selectedMonth).then(setMonthlyRecords);
-  }, [selectedMonth]);
+  }, [selectedMonth, demoActive, demoStore.attendance]);
 
   const setStudentAttendance = (studentId, field, value) => {
     setDailyMap((prev) => ({
@@ -78,6 +93,22 @@ export default function AdminAttendanceTab({ students = [] }) {
         status: dailyMap[s.studentId]?.status || 'Present',
         remarks: dailyMap[s.studentId]?.remarks || ''
       }));
+      if (demoActive) {
+        const month = selectedDate.slice(0, 7);
+        setDemoStore((prev) => {
+          const withoutDate = prev.attendance.filter((r) => r.date !== selectedDate);
+          const added = payload.map((p) => ({
+            id: `${p.studentId}_${selectedDate}`,
+            ...p,
+            date: selectedDate,
+            month
+          }));
+          return { ...prev, attendance: [...added, ...withoutDate] };
+        });
+        toast.success(`Demo Mode: Attendance updated for ${selectedDate}.`);
+        setSaving(false);
+        return;
+      }
       await saveDailyAttendance(selectedDate, payload, user?.uid || 'admin');
       toast.success(`Attendance saved for ${selectedDate}.`);
       fetchAttendanceByMonth(selectedMonth).then(setMonthlyRecords);

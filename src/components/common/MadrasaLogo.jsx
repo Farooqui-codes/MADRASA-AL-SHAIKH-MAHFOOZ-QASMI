@@ -1,9 +1,9 @@
 import React from 'react';
-import logoImg from '../../assets/madrasa-logo.jpg';
+import logoImg from '../../assets/madrasa-logo.png';
 
 /**
- * Displays the EXACT original Madrasa Al Shaikh Mahfooz Qasmi logo.
- * Never alters, recolors, crops, or distorts proportions.
+ * Displays the EXACT original Madrasa Al Shaikh Mahfooz Qasmi circular emblem
+ * with a clean transparent background and preserved original proportions.
  */
 export default function MadrasaLogo({ size = 56, className = '', style = {} }) {
   return (
@@ -16,6 +16,7 @@ export default function MadrasaLogo({ size = 56, className = '', style = {} }) {
         height: typeof size === 'number' ? `${size}px` : size,
         aspectRatio: '1 / 1',
         objectFit: 'contain',
+        background: 'transparent',
         ...style
       }}
     />

@@ -10,6 +10,7 @@ import {
   FileText,
   GraduationCap,
   Megaphone,
+  MessageCircle,
   Image as ImageIcon,
   Globe,
   BarChart3,
@@ -18,6 +19,7 @@ import {
 import DashboardShell from '../components/layout/DashboardShell';
 import { SkeletonCard } from '../components/common/LoadingScreen';
 import { useAuth } from '../contexts/AuthContext';
+import { useDemo } from '../contexts/DemoContext';
 import { useToast } from '../contexts/ToastContext';
 import {
   fetchAllStudents,
@@ -33,6 +35,7 @@ import {
   syncLiveStatistics
 } from '../services/adminService';
 import { fetchPublicGallery, fetchSiteContentOnce } from '../services/publicService';
+import { fetchWhatsAppHistory } from '../services/whatsappService';
 
 import AdminOverviewTab from '../components/admin/AdminOverviewTab';
 import AdminStudentsTab from '../components/admin/AdminStudentsTab';
@@ -44,6 +47,7 @@ import AdminParentsTab from '../components/admin/AdminParentsTab';
 import AdminAdmissionsTab from '../components/admin/AdminAdmissionsTab';
 import AdminTeachersTab from '../components/admin/AdminTeachersTab';
 import AdminAnnouncementsTab from '../components/admin/AdminAnnouncementsTab';
+import AdminWhatsAppTab from '../components/admin/AdminWhatsAppTab';
 import AdminGalleryTab from '../components/admin/AdminGalleryTab';
 import AdminContentTab from '../components/admin/AdminContentTab';
 import AdminReportsTab from '../components/admin/AdminReportsTab';
@@ -67,11 +71,31 @@ export default function AdminDashboard() {
   const [programs, setPrograms] = useState([]);
   const [siteContent, setSiteContent] = useState(null);
   const [messages, setMessages] = useState([]);
+  const [whatsappHistory, setWhatsappHistory] = useState([]);
 
   const { profile } = useAuth();
+  const { demoActive, demoStore, setDemoStore } = useDemo();
   const toast = useToast();
 
   const loadAll = useCallback(async () => {
+    if (demoActive) {
+      setStudents(demoStore.students);
+      setAdmissions(demoStore.admissions);
+      setProgressList(demoStore.progress);
+      setExams(demoStore.exams);
+      setVideos(demoStore.videos);
+      setParents(demoStore.parents);
+      setTeachers(demoStore.teachers);
+      setAnnouncements(demoStore.announcements);
+      setGallery(demoStore.gallery);
+      setPrograms(demoStore.programs);
+      setSiteContent(demoStore.siteContent);
+      setMessages(demoStore.messages);
+      setWhatsappHistory(demoStore.whatsappHistory);
+      setLoading(false);
+      return;
+    }
+
     try {
       const [
         stu,
@@ -85,7 +109,8 @@ export default function AdminDashboard() {
         gal,
         prgs,
         cnt,
-        msgs
+        msgs,
+        waHist
       ] = await Promise.all([
         fetchAllStudents(),
         fetchAllAdmissions(),
@@ -98,7 +123,8 @@ export default function AdminDashboard() {
         fetchPublicGallery(),
         fetchAllProgramsAdmin(),
         fetchSiteContentOnce(),
-        fetchAllContactMessages()
+        fetchAllContactMessages(),
+        fetchWhatsAppHistory()
       ]);
 
       setStudents(stu);
@@ -113,18 +139,23 @@ export default function AdminDashboard() {
       setPrograms(prgs);
       setSiteContent(cnt);
       setMessages(msgs);
+      setWhatsappHistory(waHist);
     } catch (err) {
       toast.error(err.message || 'Error loading dashboard records.');
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, [demoActive, demoStore, toast]);
 
   useEffect(() => {
     loadAll();
   }, [loadAll]);
 
   const handleSyncStats = async () => {
+    if (demoActive) {
+      toast.info('Demo Mode: Homepage showcase counters are already synchronized with Demo Data.');
+      return;
+    }
     setSyncing(true);
     try {
       await syncLiveStatistics();
@@ -134,6 +165,13 @@ export default function AdminDashboard() {
     } finally {
       setSyncing(false);
     }
+  };
+
+  const handleDemoWhatsAppLog = (record) => {
+    setDemoStore((prev) => ({
+      ...prev,
+      whatsappHistory: [record, ...prev.whatsappHistory]
+    }));
   };
 
   const pendingAdmissionsCount = useMemo(
@@ -180,6 +218,7 @@ export default function AdminDashboard() {
     { id: 'attendance', label: 'Attendance', icon: CalendarCheck2 },
     { id: 'exams', label: 'Exams & Results', icon: ClipboardList },
     { id: 'videos', label: 'Learning Videos', icon: Video },
+    { id: 'whatsapp', label: 'WhatsApp Broadcast', icon: MessageCircle },
     { id: 'parents', label: 'Parents', icon: UserCheck },
     { id: 'teachers', label: 'Teachers', icon: GraduationCap },
     { id: 'announcements', label: 'Announcements', icon: Megaphone },
@@ -225,7 +264,7 @@ export default function AdminDashboard() {
             students={students}
             progressList={progressList}
             onRefresh={loadAll}
-            editorName={profile?.name || 'Admin'}
+            editorName={demoActive ? 'Admin (Demo)' : profile?.name || 'Admin'}
           />
         );
       case 'attendance':
@@ -234,6 +273,18 @@ export default function AdminDashboard() {
         return <AdminExamsTab exams={exams} students={students} programs={programs} onRefresh={loadAll} />;
       case 'videos':
         return <AdminVideosTab videos={videos} students={students} programs={programs} onRefresh={loadAll} />;
+      case 'whatsapp':
+        return (
+          <AdminWhatsAppTab
+            parents={parents}
+            students={students}
+            programs={programs}
+            history={whatsappHistory}
+            isDemoMode={demoActive}
+            onDemoLogBroadcast={handleDemoWhatsAppLog}
+            onRefresh={loadAll}
+          />
+        );
       case 'parents':
         return <AdminParentsTab parents={parents} students={students} onRefresh={loadAll} />;
       case 'teachers':

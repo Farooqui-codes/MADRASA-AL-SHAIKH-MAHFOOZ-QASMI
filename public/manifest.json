@@ -8,9 +8,9 @@
   "theme_color": "#101F43",
   "icons": [
     {
-      "src": "/images/madrasa-logo.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg",
+      "src": "/images/madrasa-logo.png",
+      "sizes": "800x800",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

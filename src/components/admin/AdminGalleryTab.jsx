@@ -82,7 +82,7 @@ export default function AdminGalleryTab({ gallery = [], onRefresh }) {
           {gallery.map((item) => (
             <div key={item.id} className="card card-gold" style={{ padding: 0, overflow: 'hidden' }}>
               <img
-                src={item.type === 'video' ? item.thumbnailUrl || '/images/madrasa-logo.jpg' : item.url}
+                src={item.type === 'video' ? item.thumbnailUrl || '/images/madrasa-logo.png' : item.url}
                 alt={item.title}
                 style={{ width: '100%', height: '165px', objectFit: 'cover' }}
               />

@@ -1,9 +1,19 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Lock, Mail, ArrowLeft, KeyRound, Shield, Users, GraduationCap } from 'lucide-react';
+import {
+  Lock,
+  Mail,
+  ArrowLeft,
+  KeyRound,
+  Shield,
+  Users,
+  GraduationCap,
+  FlaskConical
+} from 'lucide-react';
 import MadrasaLogo from '../components/common/MadrasaLogo';
 import FirebaseSetupBanner from '../components/common/FirebaseSetupBanner';
 import { useAuth } from '../contexts/AuthContext';
+import { useDemo } from '../contexts/DemoContext';
 import { useToast } from '../contexts/ToastContext';
 import { loginWithEmail, requestPasswordReset, logoutUser } from '../services/authService';
 
@@ -11,20 +21,17 @@ const ROLE_META = {
   admin: {
     title: 'Admin Dashboard Login',
     subtitle: 'Authorized Madrasa Administration & Principal Portal',
-    icon: Shield,
-    accent: '#101F43'
+    icon: Shield
   },
   parent: {
     title: 'Parent Portal Login',
     subtitle: 'View your child’s Quran progress, attendance, report cards & learning videos',
-    icon: Users,
-    accent: '#07583D'
+    icon: Users
   },
   teacher: {
     title: 'Teacher (Asatizah) Login',
     subtitle: 'Access assigned classes, attendance & student progress updates',
-    icon: GraduationCap,
-    accent: '#A68232'
+    icon: GraduationCap
   }
 };
 
@@ -38,13 +45,15 @@ export default function LoginPage({ portalType = 'parent' }) {
   const [submitting, setSubmitting] = useState(false);
 
   const { isAuthenticated, role, isFirebaseConfigured } = useAuth();
+  const { demoEnabled, demoStore, enterAdminDemo, enterParentDemo } = useDemo();
+  const [selectedDemoParent, setSelectedDemoParent] = useState(demoStore.parents[0]?.uid || '');
   const toast = useToast();
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
     if (!isFirebaseConfigured) {
-      return toast.error('Firebase is not configured. Check SETUP_GUIDE.md.');
+      return toast.error('Firebase is not configured. Use Demo Mode below or check SETUP_GUIDE.md.');
     }
     setSubmitting(true);
     try {
@@ -81,22 +90,34 @@ export default function LoginPage({ portalType = 'parent' }) {
     }
   };
 
+  const handleLaunchDemo = () => {
+    if (portalType === 'admin') {
+      enterAdminDemo();
+      toast.info('Entered Isolated Admin Demo Mode (Sample Data).');
+      navigate('/admin');
+    } else if (portalType === 'parent') {
+      enterParentDemo(selectedDemoParent);
+      toast.info('Entered Isolated Parent Demo Mode (Sample Data).');
+      navigate('/parent');
+    }
+  };
+
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <FirebaseSetupBanner />
       <div
-        className="islamic-pattern-bg"
+        className="islamic-pattern-dark"
         style={{
           flex: 1,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '2rem 1rem'
+          padding: '2.25rem 1rem'
         }}
       >
         <div
           className="card card-gold"
-          style={{ width: '100%', maxWidth: '460px', padding: '2.2rem' }}
+          style={{ width: '100%', maxWidth: '480px', padding: '2.2rem' }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
             <Link
@@ -119,9 +140,9 @@ export default function LoginPage({ portalType = 'parent' }) {
 
           <div style={{ textAlign: 'center', marginBottom: '1.6rem' }}>
             <div style={{ display: 'inline-block', marginBottom: '0.85rem' }}>
-              <MadrasaLogo size={84} />
+              <MadrasaLogo size={92} />
             </div>
-            <h1 style={{ fontSize: '1.75rem', marginBottom: '0.3rem' }}>{meta.title}</h1>
+            <h1 style={{ fontSize: '1.8rem', marginBottom: '0.3rem' }}>{meta.title}</h1>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: 0 }}>
               {meta.subtitle}
             </p>
@@ -253,10 +274,57 @@ export default function LoginPage({ portalType = 'parent' }) {
             </form>
           )}
 
+          {/* Client Presentation Demo Mode Launcher (Isolated from Firebase) */}
+          {demoEnabled && (portalType === 'admin' || portalType === 'parent') && (
+            <div
+              style={{
+                marginTop: '1.4rem',
+                padding: '1rem',
+                borderRadius: '10px',
+                background: 'var(--bg-subtle)',
+                border: '1px dashed var(--gold)'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.4rem' }}>
+                <FlaskConical size={15} color="#07583D" />
+                <strong style={{ fontSize: '0.86rem' }}>Client Presentation Demo Mode</strong>
+              </div>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
+                Preview the full {portalType === 'admin' ? 'Admin' : 'Parent'} Dashboard using
+                isolated sample data without modifying real Firebase records.
+              </p>
+
+              {portalType === 'parent' && (
+                <select
+                  className="form-control"
+                  style={{ marginBottom: '0.65rem', fontSize: '0.84rem' }}
+                  value={selectedDemoParent}
+                  onChange={(e) => setSelectedDemoParent(e.target.value)}
+                >
+                  {demoStore.parents.map((p) => (
+                    <option key={p.uid} value={p.uid}>
+                      {p.name} — {p.note}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              <button
+                type="button"
+                className="btn btn-gold btn-sm"
+                style={{ width: '100%' }}
+                onClick={handleLaunchDemo}
+              >
+                <FlaskConical size={14} />
+                Explore {portalType === 'admin' ? 'Admin' : 'Parent'} Dashboard (Demo Data)
+              </button>
+            </div>
+          )}
+
           {/* Switch Portal Links */}
           <div
             style={{
-              marginTop: '1.5rem',
+              marginTop: '1.4rem',
               paddingTop: '1.1rem',
               borderTop: '1px solid var(--border-color)',
               display: 'flex',

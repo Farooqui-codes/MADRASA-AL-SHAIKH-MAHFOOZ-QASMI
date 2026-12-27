@@ -30,7 +30,9 @@ import StatusBadge from '../components/common/StatusBadge';
 import EmptyState from '../components/common/EmptyState';
 import PrintableReportCard from '../components/common/PrintableReportCard';
 import { SkeletonCard } from '../components/common/LoadingScreen';
+import { AnimatedCounter, AnimatedProgressBar } from '../components/common/MotionPrimitives';
 import { useAuth } from '../contexts/AuthContext';
+import { useDemo } from '../contexts/DemoContext';
 import { useToast } from '../contexts/ToastContext';
 import {
   fetchLinkedStudents,
@@ -49,6 +51,7 @@ import { downloadElementAsPdf } from '../utils/pdfGenerator';
 
 export default function ParentDashboard() {
   const { profile, user } = useAuth();
+  const { demoActive, currentDemoParent, demoStore } = useDemo();
   const toast = useToast();
 
   const [activeTab, setActiveTab] = useState('overview');
@@ -72,10 +75,24 @@ export default function ParentDashboard() {
   const [enquiry, setEnquiry] = useState({ subject: '', message: '' });
   const [sendingEnquiry, setSendingEnquiry] = useState(false);
 
-  const linkedIds = profile?.linkedStudentIds || [];
+  const activeParent = demoActive ? currentDemoParent : profile;
+  const linkedIds = activeParent?.linkedStudentIds || [];
 
+  // Load linked children & announcements (strictly isolated between Demo Mode and Production)
   useEffect(() => {
     setLoading(true);
+    if (demoActive) {
+      const kids = demoStore.students.filter((s) => linkedIds.includes(s.studentId));
+      setChildrenList(kids);
+      setAnnouncements(
+        demoStore.announcements.filter((a) => ['parents', 'all'].includes(a.audience))
+      );
+      setSiteContent(demoStore.siteContent);
+      setSelectedChildId(kids[0]?.studentId || '');
+      setLoading(false);
+      return;
+    }
+
     Promise.all([
       fetchLinkedStudents(linkedIds),
       fetchParentAnnouncements(),
@@ -91,10 +108,36 @@ export default function ParentDashboard() {
       })
       .catch((err) => toast.error(err.message || 'Could not load student data.'))
       .finally(() => setLoading(false));
-  }, [profile?.uid]);
+  }, [demoActive, activeParent?.uid]);
 
+  // Load selected child's records (never exposes another student's records)
   useEffect(() => {
     if (!selectedChildId) return;
+
+    if (demoActive) {
+      setProgress(demoStore.progress.filter((p) => p.studentId === selectedChildId));
+      setAttendance(demoStore.attendance.filter((a) => a.studentId === selectedChildId));
+      setResults(
+        demoStore.examResults.filter((r) => r.studentId === selectedChildId && r.isPublished)
+      );
+      setVideos(
+        demoStore.videos.filter(
+          (v) =>
+            v.isPublished &&
+            (v.targetType === 'all_parents' ||
+              (v.targetType === 'student' && v.studentId === selectedChildId) ||
+              (v.targetType === 'program' &&
+                (v.allowedStudentIds || []).includes(selectedChildId)))
+        )
+      );
+      setDocuments(
+        demoStore.documents.filter(
+          (d) => d.studentId === selectedChildId && d.authorizedForParent
+        )
+      );
+      return;
+    }
+
     Promise.all([
       fetchStudentProgressForParent(selectedChildId),
       fetchStudentAttendanceForParent(selectedChildId),
@@ -110,7 +153,7 @@ export default function ParentDashboard() {
         setDocuments(docs);
       })
       .catch((err) => toast.error(err.message || 'Error loading child details.'));
-  }, [selectedChildId]);
+  }, [selectedChildId, demoActive, demoStore]);
 
   const currentChild = useMemo(
     () => childrenList.find((c) => c.studentId === selectedChildId) || null,
@@ -164,12 +207,17 @@ export default function ParentDashboard() {
     if (!enquiry.subject.trim() || !enquiry.message.trim()) {
       return toast.error('Please enter both subject and message.');
     }
+    if (demoActive) {
+      toast.info('Demo Mode: Enquiry previewed (connect Firebase to deliver live messages).');
+      setEnquiry({ subject: '', message: '' });
+      return;
+    }
     setSendingEnquiry(true);
     try {
       await submitParentEnquiry({
-        parentName: profile?.name || 'Parent',
-        phone: profile?.phone || '',
-        email: profile?.email || user?.email || '',
+        parentName: activeParent?.name || 'Parent',
+        phone: activeParent?.phone || '',
+        email: activeParent?.email || user?.email || '',
         studentId: currentChild?.studentId || 'Unlinked',
         parentUid: user.uid,
         subject: enquiry.subject,
@@ -190,7 +238,7 @@ export default function ParentDashboard() {
     childrenList.length > 1 ? (
       <select
         className="form-control"
-        style={{ width: '210px', padding: '0.4rem 0.7rem', fontSize: '0.84rem' }}
+        style={{ width: '220px', padding: '0.4rem 0.7rem', fontSize: '0.84rem' }}
         value={selectedChildId}
         onChange={(e) => setSelectedChildId(e.target.value)}
         aria-label="Switch Child"
@@ -236,7 +284,8 @@ export default function ParentDashboard() {
                 justifyContent: 'space-between',
                 flexWrap: 'wrap',
                 gap: '1.25rem',
-                background: 'linear-gradient(135deg, rgba(16,31,67,0.04), rgba(201,163,78,0.12))'
+                background: 'linear-gradient(135deg, #101F43 0%, #07583D 100%)',
+                color: '#FFFFFF'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '1.1rem' }}>
@@ -249,7 +298,7 @@ export default function ParentDashboard() {
                       height: 88,
                       borderRadius: '12px',
                       objectFit: 'cover',
-                      border: '2px solid var(--gold)'
+                      border: '2px solid #C9A34E'
                     }}
                   />
                 ) : (
@@ -258,42 +307,50 @@ export default function ParentDashboard() {
                       width: 78,
                       height: 88,
                       borderRadius: '12px',
-                      background: 'var(--navy)',
-                      color: '#FFFFFF',
+                      background: 'rgba(201,163,78,0.2)',
+                      border: '2px solid #C9A34E',
+                      color: '#E5CA84',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: '1.6rem',
-                      fontWeight: 700
+                      fontSize: '1.8rem',
+                      fontWeight: 700,
+                      fontFamily: 'var(--font-serif)'
                     }}
                   >
                     {currentChild?.studentName?.slice(0, 1)}
                   </div>
                 )}
                 <div>
-                  <span className="badge badge-gold">{currentChild?.studentId}</span>
-                  <h2 style={{ margin: '0.35rem 0 0.2rem', fontSize: '1.65rem' }}>
+                  <span className="badge badge-gold" style={{ color: '#E5CA84' }}>
+                    {currentChild?.studentId}
+                  </span>
+                  <h2 style={{ margin: '0.35rem 0 0.2rem', fontSize: '1.7rem', color: '#FFFFFF' }}>
                     {currentChild?.studentName}
                   </h2>
-                  <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                  <div style={{ color: '#CBD5E1', fontSize: '0.9rem' }}>
                     {currentChild?.program || 'Assigned Program'} •{' '}
                     <StatusBadge status={currentChild?.status} />
                   </div>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: '1.25rem', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.9rem', fontWeight: 700, color: 'var(--emerald)' }}>
-                    {attendanceStats.overallPct}%
+                  <div style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', fontWeight: 700, color: '#E5CA84' }}>
+                    <AnimatedCounter value={Math.round(Number(attendanceStats.overallPct))} suffix="%" />
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Overall Attendance</div>
+                  <div style={{ fontSize: '0.78rem', color: '#CBD5E1' }}>Overall Attendance</div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.9rem', fontWeight: 700, color: 'var(--navy)' }}>
-                    {latestProgress ? `${latestProgress.academicPerformance || 0}%` : '—'}
+                  <div style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', fontWeight: 700, color: '#6EE7B7' }}>
+                    {latestProgress ? (
+                      <AnimatedCounter value={latestProgress.academicPerformance || 0} suffix="%" />
+                    ) : (
+                      '—'
+                    )}
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Academic Progress</div>
+                  <div style={{ fontSize: '0.78rem', color: '#CBD5E1' }}>Academic Progress</div>
                 </div>
               </div>
             </div>
@@ -306,8 +363,11 @@ export default function ParentDashboard() {
                     Teacher progress updates will appear here once recorded.
                   </p>
                 ) : (
-                  <div style={{ display: 'grid', gap: '0.6rem', fontSize: '0.9rem' }}>
-                    <div><strong>Term:</strong> {latestProgress.term}</div>
+                  <div style={{ display: 'grid', gap: '0.7rem', fontSize: '0.9rem' }}>
+                    <AnimatedProgressBar
+                      value={latestProgress.academicPerformance || 0}
+                      label={`Overall Performance (${latestProgress.term})`}
+                    />
                     <div><strong>Current Surah:</strong> {latestProgress.currentSurah || '—'}</div>
                     <div><strong>Current Para:</strong> {latestProgress.currentPara || '—'}</div>
                     <div><strong>Memorization:</strong> {latestProgress.memorizationStatus || '—'}</div>
@@ -323,7 +383,7 @@ export default function ParentDashboard() {
                 ) : (
                   <div style={{ display: 'grid', gap: '0.65rem' }}>
                     {announcements.slice(0, 3).map((a) => (
-                      <div key={a.id} style={{ padding: '0.65rem', background: 'var(--bg-subtle)', borderRadius: '8px' }}>
+                      <div key={a.id} style={{ padding: '0.7rem', background: 'var(--bg-subtle)', borderRadius: '8px', borderLeft: '3px solid var(--gold)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                           <strong style={{ fontSize: '0.9rem' }}>{a.title}</strong>
                           <span className="badge badge-gold">{a.category}</span>
@@ -369,24 +429,31 @@ export default function ParentDashboard() {
               <EmptyState icon={TrendingUp} title="No Academic Progress Records Yet" />
             ) : (
               progress.map((p) => (
-                <div key={p.id} className="card card-gold" style={{ display: 'grid', gap: '1rem' }}>
+                <div key={p.id} className="card card-gold" style={{ display: 'grid', gap: '1.1rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <h3 style={{ margin: 0 }}>{p.term}</h3>
                     <span className="badge badge-success">Overall: {p.academicPerformance || 0}%</span>
                   </div>
 
                   {Array.isArray(p.categories) && p.categories.length > 0 && (
-                    <div style={{ width: '100%', height: 240 }}>
-                      <ResponsiveContainer>
-                        <BarChart data={p.categories}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="rgba(201,163,78,0.2)" />
-                          <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                          <YAxis domain={[0, 100]} />
-                          <Tooltip />
-                          <Bar dataKey="score" fill="#07583D" radius={[6, 6, 0, 0]} />
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </div>
+                    <>
+                      <div style={{ display: 'grid', gap: '0.65rem' }}>
+                        {p.categories.map((cat, idx) => (
+                          <AnimatedProgressBar key={idx} value={cat.score} label={cat.label} />
+                        ))}
+                      </div>
+                      <div style={{ width: '100%', height: 240 }}>
+                        <ResponsiveContainer>
+                          <BarChart data={p.categories}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(201,163,78,0.22)" />
+                            <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+                            <YAxis domain={[0, 100]} />
+                            <Tooltip />
+                            <Bar dataKey="score" fill="#07583D" radius={[6, 6, 0, 0]} />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </>
                   )}
 
                   <div className="form-grid" style={{ fontSize: '0.9rem' }}>
@@ -397,7 +464,7 @@ export default function ParentDashboard() {
                   </div>
 
                   {p.teacherRemarks && (
-                    <div style={{ background: 'var(--bg-subtle)', padding: '0.85rem', borderRadius: '8px' }}>
+                    <div style={{ background: 'var(--bg-subtle)', padding: '0.85rem', borderRadius: '8px', borderLeft: '3px solid var(--gold)' }}>
                       <strong>Teacher Feedback:</strong> {p.teacherRemarks}
                     </div>
                   )}
@@ -521,7 +588,7 @@ export default function ParentDashboard() {
         ) : (
           <div style={{ display: 'grid', gap: '1rem' }}>
             {results.map((r) => (
-              <div key={r.id} className="card card-gold" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+              <div key={r.id} className="card card-gold card-hover" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
                 <div>
                   <h3 style={{ margin: 0 }}>{r.examTitle}</h3>
                   <div style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
@@ -566,7 +633,7 @@ export default function ParentDashboard() {
         ) : (
           <div style={{ display: 'grid', gap: '0.85rem' }}>
             {documents.map((docItem) => (
-              <div key={docItem.id} className="card card-gold" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div key={docItem.id} className="card card-gold" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
                 <div>
                   <span className="badge badge-gold">{docItem.category}</span>
                   <h4 style={{ margin: '0.3rem 0 0' }}>{docItem.title}</h4>
@@ -574,9 +641,19 @@ export default function ParentDashboard() {
                     Uploaded: {formatDate(docItem.uploadedAt)}
                   </div>
                 </div>
-                <a href={docItem.fileUrl} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">
-                  <Download size={14} /> Download
-                </a>
+                {demoActive ? (
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => toast.info('Demo Mode: Sample document preview. Live Firebase Storage links download directly in production.')}
+                  >
+                    <Download size={14} /> Demo Document
+                  </button>
+                ) : (
+                  <a href={docItem.fileUrl} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">
+                    <Download size={14} /> Download
+                  </a>
+                )}
               </div>
             ))}
           </div>
@@ -639,7 +716,6 @@ export default function ParentDashboard() {
     >
       {renderContent()}
 
-      {/* Video Player Modal */}
       {activeVideo && (
         <div className="modal-backdrop" onClick={() => setActiveVideo(null)}>
           <div className="modal-panel modal-panel-lg" onClick={(e) => e.stopPropagation()}>
@@ -666,7 +742,6 @@ export default function ParentDashboard() {
         </div>
       )}
 
-      {/* Report Card Modal */}
       {activeReport && (
         <div className="modal-backdrop">
           <div className="modal-panel modal-panel-lg">

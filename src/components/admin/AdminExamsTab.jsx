@@ -4,6 +4,7 @@ import EmptyState from '../common/EmptyState';
 import StatusBadge from '../common/StatusBadge';
 import PrintableReportCard from '../common/PrintableReportCard';
 import { useToast } from '../../contexts/ToastContext';
+import { useDemo } from '../../contexts/DemoContext';
 import { fetchExamResults, saveExam, saveExamResult } from '../../services/adminService';
 import { calculateGrade } from '../../utils/formatters';
 import { downloadElementAsPdf } from '../../utils/pdfGenerator';
@@ -33,6 +34,7 @@ export default function AdminExamsTab({ exams = [], students = [], programs = []
 
   const [reportPreview, setReportPreview] = useState(null);
   const reportRef = useRef(null);
+  const { demoActive, demoStore } = useDemo();
   const toast = useToast();
 
   useEffect(() => {
@@ -43,9 +45,13 @@ export default function AdminExamsTab({ exams = [], students = [], programs = []
 
   useEffect(() => {
     if (selectedExamId) {
+      if (demoActive) {
+        setResults(demoStore.examResults.filter((r) => r.examId === selectedExamId));
+        return;
+      }
       fetchExamResults(selectedExamId).then(setResults);
     }
-  }, [selectedExamId]);
+  }, [selectedExamId, demoActive, demoStore.examResults]);
 
   const currentExam = exams.find((e) => e.id === selectedExamId);
 

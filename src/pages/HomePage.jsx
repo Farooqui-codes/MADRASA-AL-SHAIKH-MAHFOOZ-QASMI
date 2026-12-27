@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   BookOpen,
   GraduationCap,
@@ -22,13 +22,22 @@ import {
   FilePlus2,
   Sparkles,
   ShieldCheck,
-  Compass
+  Compass,
+  FlaskConical
 } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import FirebaseSetupBanner from '../components/common/FirebaseSetupBanner';
 import MadrasaLogo from '../components/common/MadrasaLogo';
+import {
+  AnimatedCounter,
+  RevealSection,
+  StaggerContainer,
+  StaggerItem
+} from '../components/common/MotionPrimitives';
 import { useToast } from '../contexts/ToastContext';
+import { useDemo } from '../contexts/DemoContext';
+import { isFirebaseConfigured } from '../firebase/config';
 import {
   DEFAULT_SITE_CONTENT,
   DEFAULT_STATS,
@@ -46,12 +55,8 @@ import { formatDate } from '../utils/formatters';
 import { validatePhone, validateEmail } from '../utils/validators';
 import './HomePage.css';
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }
-};
-
 export default function HomePage() {
+  const { demoStore, demoStats, demoEnabled } = useDemo();
   const [siteContent, setSiteContent] = useState(DEFAULT_SITE_CONTENT);
   const [stats, setStats] = useState(DEFAULT_STATS);
   const [programs, setPrograms] = useState([]);
@@ -94,14 +99,24 @@ export default function HomePage() {
     };
   }, []);
 
-  const filteredGallery = gallery.filter((item) =>
+  // Show live Firestore data when configured & populated; otherwise showcase isolated Demo Data if enabled
+  const usingDemoFallback = !isFirebaseConfigured && demoEnabled;
+  const effectiveContent = usingDemoFallback ? demoStore.siteContent : siteContent;
+  const effectiveStats = usingDemoFallback ? demoStats : stats;
+  const effectivePrograms = usingDemoFallback && programs.length === 0 ? demoStore.programs : programs;
+  const effectiveAnnouncements =
+    usingDemoFallback && announcements.length === 0 ? demoStore.announcements : announcements;
+  const effectiveGallery = usingDemoFallback && gallery.length === 0 ? demoStore.gallery : gallery;
+
+  const filteredGallery = effectiveGallery.filter((item) =>
     galleryFilter === 'all' ? true : item.type === galleryFilter
   );
 
   const handleContactSubmit = async (e) => {
     e.preventDefault();
     if (!contactForm.name.trim()) return toast.error('Please enter your full name.');
-    if (!validatePhone(contactForm.phone)) return toast.error('Please enter a valid 10-digit phone number.');
+    if (!validatePhone(contactForm.phone))
+      return toast.error('Please enter a valid 10-digit phone number.');
     if (contactForm.email && !validateEmail(contactForm.email)) {
       return toast.error('Please enter a valid email address.');
     }
@@ -121,7 +136,7 @@ export default function HomePage() {
     }
   };
 
-  const whatsappDigits = (siteContent.contact?.whatsapp || '').replace(/[^0-9]/g, '');
+  const whatsappDigits = (effectiveContent.contact?.whatsapp || '').replace(/[^0-9]/g, '');
   const whatsappUrl = whatsappDigits
     ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
         'Assalamu Alaikum, I would like information regarding Madrasa Al Shaikh Mahfooz Qasmi, Malegaon.'
@@ -131,7 +146,7 @@ export default function HomePage() {
   return (
     <div className="home-wrapper">
       <FirebaseSetupBanner />
-      <Navbar />
+      <Navbar transparentOverHero />
 
       {/* B. HERO SECTION */}
       <section id="hero" className="hero-section islamic-pattern-dark">
@@ -141,54 +156,80 @@ export default function HomePage() {
         <div className="container hero-grid">
           <motion.div
             className="hero-content"
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65 }}
+            initial="hidden"
+            animate="visible"
+            variants={{
+              hidden: {},
+              visible: { transition: { staggerChildren: 0.1 } }
+            }}
           >
-            <div className="hero-bismillah arabic-text">
-              {siteContent.hero.arabicBismillah}
-            </div>
-            <div className="hero-badge">
-              <Sparkles size={14} /> Malegaon, Maharashtra, India • Est. 2026
-            </div>
-            <h1 className="hero-title">{siteContent.institutionName}</h1>
-            <p className="hero-tagline">“{siteContent.hero.tagline}”</p>
-            <p className="hero-subtitle">{siteContent.hero.subtitle}</p>
+            <motion.div
+              className="hero-bismillah arabic-text"
+              variants={heroItemVariants}
+            >
+              {effectiveContent.hero.arabicBismillah}
+            </motion.div>
 
-            <div className="hero-cta-row">
+            <motion.div className="hero-badge" variants={heroItemVariants}>
+              <Sparkles size={14} /> Malegaon, Maharashtra, India • Est. 2026
+            </motion.div>
+
+            <motion.h1 className="hero-title" variants={heroItemVariants}>
+              {effectiveContent.institutionName}
+            </motion.h1>
+
+            <motion.p className="hero-tagline" variants={heroItemVariants}>
+              “{effectiveContent.hero.tagline}”
+            </motion.p>
+
+            <motion.p className="hero-subtitle" variants={heroItemVariants}>
+              {effectiveContent.hero.subtitle}
+            </motion.p>
+
+            <motion.div className="hero-cta-row" variants={heroItemVariants}>
               <Link to="/admission" className="btn btn-gold">
                 <FilePlus2 size={18} />
-                {siteContent.hero.primaryCta}
+                {effectiveContent.hero.primaryCta}
               </Link>
               <a href="#about" className="btn hero-outline-btn">
-                {siteContent.hero.secondaryCta}
+                {effectiveContent.hero.secondaryCta}
                 <ArrowRight size={17} />
               </a>
-            </div>
+            </motion.div>
 
-            <div className="hero-trust-strip">
-              <span><ShieldCheck size={16} color="#C9A34E" /> Authentic Deeni Curriculum</span>
-              <span><Compass size={16} color="#C9A34E" /> Disciplined Tarbiyah</span>
-              <span><GraduationCap size={16} color="#C9A34E" /> Parent Progress Portal</span>
-            </div>
+            <motion.div className="hero-trust-strip" variants={heroItemVariants}>
+              <span>
+                <ShieldCheck size={16} color="#C9A34E" /> Authentic Deeni Curriculum
+              </span>
+              <span>
+                <Compass size={16} color="#C9A34E" /> Disciplined Tarbiyah
+              </span>
+              <span>
+                <GraduationCap size={16} color="#C9A34E" /> Parent Progress Portal
+              </span>
+            </motion.div>
           </motion.div>
 
           <motion.div
             className="hero-visual"
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.75, delay: 0.12 }}
+            initial={{ opacity: 0, scale: 0.9, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="hero-mihrab-card">
               <div className="mihrab-arch-inner">
-                <div className="logo-halo">
-                  <MadrasaLogo size={210} />
-                </div>
+                <motion.div
+                  className="logo-halo"
+                  animate={{ y: [0, -6, 0] }}
+                  transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  <MadrasaLogo size={230} />
+                </motion.div>
                 <div className="mihrab-caption">
-                  <span className="arabic-text" style={{ color: '#E2C77E', fontSize: '1.35rem' }}>
+                  <span className="arabic-text" style={{ color: '#E5CA84', fontSize: '1.4rem' }}>
                     مَدْرَسَةُ الشَّيْخ مَحْفُوْظ الْقَاسِمِي
                   </span>
-                  <span style={{ color: '#CBD5E1', fontSize: '0.84rem', letterSpacing: '0.06em' }}>
+                  <span style={{ color: '#CBD5E1', fontSize: '0.84rem', letterSpacing: '0.08em' }}>
                     1448 AH • 2026 CE • MALEGAON
                   </span>
                 </div>
@@ -198,37 +239,46 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* C. LIVE MADRASA STATISTICS (Strictly Dynamic from Firestore) */}
+      {/* C. LIVE MADRASA STATISTICS */}
       <section className="stats-band">
         <div className="container">
-          <div className="stats-bar-card">
-            <StatTile
-              icon={Users}
-              value={stats.enrolledStudents}
-              label="Currently Enrolled Students"
-              accent="#07583D"
-            />
-            <StatTile
-              icon={Award}
-              value={stats.farighStudents}
-              label="Completed Studies (Farigh)"
-              accent="#C9A34E"
-            />
-            <StatTile
-              icon={GraduationCap}
-              value={stats.totalTeachers}
-              label="Dedicated Teachers (Asatizah)"
-              accent="#101F43"
-            />
-            <StatTile
-              icon={BookOpen}
-              value={stats.totalPrograms || programs.length}
-              label="Educational Programs"
-              accent="#07583D"
-            />
-          </div>
+          <RevealSection>
+            <div className="stats-bar-card">
+              <StatTile
+                icon={Users}
+                value={effectiveStats.enrolledStudents}
+                label="Currently Enrolled Students"
+                accent="#07583D"
+              />
+              <StatTile
+                icon={Award}
+                value={effectiveStats.farighStudents}
+                label="Completed Studies (Farigh)"
+                accent="#C9A34E"
+              />
+              <StatTile
+                icon={GraduationCap}
+                value={effectiveStats.totalTeachers}
+                label="Dedicated Teachers (Asatizah)"
+                accent="#101F43"
+              />
+              <StatTile
+                icon={BookOpen}
+                value={effectiveStats.totalPrograms || effectivePrograms.length}
+                label="Educational Programs"
+                accent="#07583D"
+              />
+            </div>
+          </RevealSection>
           <p className="stats-live-note">
-            Live Institutional Counters — Synchronized directly with Madrasa Firestore Records
+            {usingDemoFallback ? (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                <FlaskConical size={13} color="#C9A34E" /> Showing Demo Showcase Counters (Connect
+                Firebase `.env` for live database synchronization)
+              </span>
+            ) : (
+              'Live Institutional Counters — Synchronized directly with Madrasa Firestore Records'
+            )}
           </p>
         </div>
       </section>
@@ -236,243 +286,235 @@ export default function HomePage() {
       {/* D. ABOUT THE MADRASA */}
       <section id="about" className="section-pad islamic-pattern-bg">
         <div className="container">
-          <motion.div
-            className="section-header"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.25 }}
-          >
+          <RevealSection className="section-header">
             <span className="section-kicker">About Our Institution</span>
             <h2 className="section-title">Preserving Sacred Knowledge & Noble Character</h2>
             <div className="gold-divider">
               <span style={{ color: '#C9A34E' }}>✦</span>
             </div>
-            <p className="section-subtitle">{siteContent.about.intro}</p>
-          </motion.div>
+            <p className="section-subtitle">{effectiveContent.about.intro}</p>
+          </RevealSection>
 
           <div className="about-grid">
-            <motion.div
-              className="card card-gold about-emblem-card"
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.2 }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.25rem' }}>
-                <MadrasaLogo size={76} />
-                <div>
-                  <h3 style={{ marginBottom: '0.2rem', fontSize: '1.45rem' }}>
-                    {siteContent.institutionName}
-                  </h3>
-                  <span className="badge badge-gold">Malegaon, Maharashtra • Est. 2026</span>
+            <RevealSection>
+              <div className="card card-gold card-hover about-emblem-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1.1rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
+                  <MadrasaLogo size={84} />
+                  <div>
+                    <h3 style={{ marginBottom: '0.25rem', fontSize: '1.5rem' }}>
+                      {effectiveContent.institutionName}
+                    </h3>
+                    <span className="badge badge-gold">Malegaon, Maharashtra • Est. 2026</span>
+                  </div>
                 </div>
-              </div>
-              <h4 style={{ fontSize: '1.15rem', color: 'var(--emerald)' }}>Institutional History</h4>
-              <p style={{ color: 'var(--text-secondary)' }}>{siteContent.about.history}</p>
+                <h4 style={{ fontSize: '1.15rem', color: 'var(--emerald)' }}>Institutional History</h4>
+                <p style={{ color: 'var(--text-secondary)' }}>{effectiveContent.about.history}</p>
 
-              <div className="about-pill-grid">
-                <div className="about-subbox">
-                  <h4>Our Vision</h4>
-                  <p>{siteContent.about.vision}</p>
-                </div>
-                <div className="about-subbox">
-                  <h4>Our Mission</h4>
-                  <p>{siteContent.about.mission}</p>
+                <div className="about-pill-grid">
+                  <div className="about-subbox">
+                    <h4>Our Vision</h4>
+                    <p>{effectiveContent.about.vision}</p>
+                  </div>
+                  <div className="about-subbox">
+                    <h4>Our Mission</h4>
+                    <p>{effectiveContent.about.mission}</p>
+                  </div>
                 </div>
               </div>
-            </motion.div>
+            </RevealSection>
 
-            <motion.div
-              className="about-pillars"
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.2 }}
-            >
-              <div className="card card-hover">
-                <h4 style={{ color: 'var(--navy)', fontSize: '1.2rem' }}>Educational Philosophy</h4>
+            <StaggerContainer className="about-pillars">
+              <StaggerItem className="card card-gold card-hover">
+                <h4 style={{ color: 'var(--navy)', fontSize: '1.22rem' }}>Educational Philosophy</h4>
                 <p style={{ color: 'var(--text-secondary)', marginBottom: 0 }}>
-                  {siteContent.about.philosophy}
+                  {effectiveContent.about.philosophy}
                 </p>
-              </div>
-              <div className="card card-hover">
-                <h4 style={{ color: 'var(--emerald)', fontSize: '1.2rem' }}>Core Islamic Values</h4>
+              </StaggerItem>
+              <StaggerItem className="card card-gold card-hover">
+                <h4 style={{ color: 'var(--emerald)', fontSize: '1.22rem' }}>Core Islamic Values</h4>
                 <p style={{ color: 'var(--text-secondary)', marginBottom: 0 }}>
-                  {siteContent.about.values}
+                  {effectiveContent.about.values}
                 </p>
-              </div>
-              <div className="card card-hover">
-                <h4 style={{ color: 'var(--gold-dark)', fontSize: '1.2rem' }}>Teaching Methodology</h4>
+              </StaggerItem>
+              <StaggerItem className="card card-gold card-hover">
+                <h4 style={{ color: 'var(--gold-dark)', fontSize: '1.22rem' }}>Teaching Methodology</h4>
                 <p style={{ color: 'var(--text-secondary)', marginBottom: 0 }}>
-                  {siteContent.about.methodology}
+                  {effectiveContent.about.methodology}
                 </p>
-              </div>
-            </motion.div>
+              </StaggerItem>
+            </StaggerContainer>
           </div>
         </div>
       </section>
 
-      {/* E. EDUCATIONAL PROGRAMS */}
-      <section id="programs" className="section-pad" style={{ background: 'var(--bg-subtle)' }}>
+      {/* E. EDUCATIONAL PROGRAMS (Rich Emerald & Navy Dark Section Band) */}
+      <section
+        id="programs"
+        className="section-pad emerald-section-band islamic-pattern-dark"
+        style={{ borderTop: '2px solid rgba(201,163,78,0.45)', borderBottom: '2px solid rgba(201,163,78,0.45)' }}
+      >
         <div className="container">
-          <div className="section-header">
-            <span className="section-kicker">Academic & Deeni Departments</span>
-            <h2 className="section-title">Educational Programs</h2>
+          <RevealSection className="section-header">
+            <span
+              className="section-kicker"
+              style={{ background: 'rgba(201,163,78,0.18)', color: '#E5CA84' }}
+            >
+              Academic & Deeni Departments
+            </span>
+            <h2 className="section-title" style={{ color: '#FFFFFF' }}>
+              Educational Programs
+            </h2>
             <div className="gold-divider">
-              <span style={{ color: '#C9A34E' }}>✦</span>
+              <span style={{ color: '#E5CA84' }}>✦</span>
             </div>
-            <p className="section-subtitle">
-              Structured courses managed directly by the Madrasa administration to guide students
-              from foundational Nazira to advanced Islamic scholarship.
+            <p className="section-subtitle" style={{ color: '#CBD5E1' }}>
+              Structured courses guiding students from foundational Nazira Quran to Hifz-ul-Quran
+              and classical Islamic scholarship.
             </p>
-          </div>
+          </RevealSection>
 
-          {loadingSections ? (
+          {loadingSections && !usingDemoFallback ? (
             <div className="programs-grid">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="card skeleton" style={{ height: '220px' }} />
+                <div key={i} className="card skeleton" style={{ height: '240px' }} />
               ))}
             </div>
-          ) : programs.length === 0 ? (
+          ) : effectivePrograms.length === 0 ? (
             <div className="card card-gold" style={{ textAlign: 'center', padding: '2.5rem' }}>
               <BookOpen size={36} color="#C9A34E" style={{ margin: '0 auto 0.75rem' }} />
               <h3>Programs Are Managed via Admin Dashboard</h3>
               <p style={{ color: 'var(--text-secondary)', maxWidth: '560px', margin: '0 auto 1.25rem' }}>
-                No educational programs have been published to Firestore yet. Once the Madrasa
-                administrator adds courses in the Admin Dashboard, they appear here automatically.
+                Add courses in the Admin Dashboard and they will appear here automatically.
               </p>
               <Link to="/admission" className="btn btn-primary">
                 Proceed to Online Admission Form
               </Link>
             </div>
           ) : (
-            <div className="programs-grid">
-              {programs.map((prog) => (
-                <motion.div
-                  key={prog.id}
-                  className="card card-gold card-hover program-card"
-                  variants={fadeUp}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.15 }}
-                >
+            <StaggerContainer className="programs-grid">
+              {effectivePrograms.map((prog) => (
+                <StaggerItem key={prog.id} className="program-dark-card card-hover">
                   <div className="program-card-top">
-                    <span className="badge badge-gold">{prog.category || 'Program'}</span>
+                    <span className="badge badge-gold" style={{ color: '#E5CA84' }}>
+                      {prog.category || 'Program'}
+                    </span>
                     {prog.duration && (
-                      <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                      <span style={{ fontSize: '0.8rem', color: '#CBD5E1', fontWeight: 600 }}>
                         {prog.duration}
                       </span>
                     )}
                   </div>
                   {prog.arabicTitle && (
-                    <div className="arabic-text" style={{ color: 'var(--emerald)', fontSize: '1.15rem', marginTop: '0.6rem' }}>
+                    <div
+                      className="arabic-text"
+                      style={{ color: '#E5CA84', fontSize: '1.25rem', marginTop: '0.65rem' }}
+                    >
                       {prog.arabicTitle}
                     </div>
                   )}
-                  <h3 style={{ fontSize: '1.45rem', marginTop: '0.25rem' }}>{prog.title}</h3>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem' }}>
-                    {prog.description}
-                  </p>
+                  <h3 style={{ fontSize: '1.48rem', marginTop: '0.25rem', color: '#FFFFFF' }}>
+                    {prog.title}
+                  </h3>
+                  <p style={{ color: '#CBD5E1', fontSize: '0.92rem' }}>{prog.description}</p>
                   {prog.eligibility && (
-                    <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '0.9rem' }}>
+                    <p style={{ fontSize: '0.82rem', color: '#E5CA84', marginBottom: '0.9rem' }}>
                       <strong>Eligibility:</strong> {prog.eligibility}
                     </p>
                   )}
                   {Array.isArray(prog.curriculumHighlights) && prog.curriculumHighlights.length > 0 && (
-                    <ul className="program-highlights">
+                    <ul className="program-highlights" style={{ color: '#E2E8F0' }}>
                       {prog.curriculumHighlights.slice(0, 4).map((h, i) => (
                         <li key={i}>
-                          <CheckCircle2 size={14} color="#07583D" /> {h}
+                          <CheckCircle2 size={14} color="#E5CA84" /> {h}
                         </li>
                       ))}
                     </ul>
                   )}
-                  <div style={{ marginTop: 'auto', paddingTop: '1rem' }}>
+                  <div style={{ marginTop: 'auto', paddingTop: '1.15rem' }}>
                     <Link
                       to={`/admission?program=${encodeURIComponent(prog.title)}`}
-                      className="btn btn-primary btn-sm"
+                      className="btn btn-gold btn-sm"
                       style={{ width: '100%' }}
                     >
                       Apply for {prog.title}
                     </Link>
                   </div>
-                </motion.div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerContainer>
           )}
         </div>
       </section>
 
       {/* F. WHY CHOOSE OUR MADRASA + ADMISSION CALLOUT */}
-      <section id="admissions-info" className="section-pad">
+      <section id="admissions-info" className="section-pad islamic-pattern-bg">
         <div className="container">
-          <div className="section-header">
+          <RevealSection className="section-header">
             <span className="section-kicker">Tarbiyah & Excellence</span>
             <h2 className="section-title">Why Choose Our Madrasa?</h2>
             <div className="gold-divider">
               <span style={{ color: '#C9A34E' }}>✦</span>
             </div>
-          </div>
+          </RevealSection>
 
-          <div className="why-grid">
-            {WHY_CHOOSE_ITEMS.map((item, idx) => (
-              <motion.div
-                key={item.title}
-                className="card card-gold card-hover"
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ delay: idx * 0.06 }}
-              >
-                <div className="arabic-text" style={{ color: 'var(--gold-dark)', fontSize: '1.25rem', marginBottom: '0.4rem' }}>
+          <StaggerContainer className="why-grid">
+            {WHY_CHOOSE_ITEMS.map((item) => (
+              <StaggerItem key={item.title} className="card card-gold card-hover">
+                <div
+                  className="arabic-text"
+                  style={{ color: 'var(--gold-dark)', fontSize: '1.3rem', marginBottom: '0.45rem' }}
+                >
                   {item.arabicLabel}
                 </div>
-                <h3 style={{ fontSize: '1.3rem' }}>{item.title}</h3>
+                <h3 style={{ fontSize: '1.32rem' }}>{item.title}</h3>
                 <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: 0 }}>
                   {item.description}
                 </p>
-              </motion.div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
 
-          {/* Admission Banner */}
-          <div className="admission-cta-banner islamic-pattern-dark">
-            <div>
-              <span className="badge badge-gold" style={{ marginBottom: '0.6rem' }}>
-                Admissions Open • Academic Year 2026
-              </span>
-              <h3 style={{ color: '#FFFFFF', fontSize: '1.9rem', marginBottom: '0.4rem' }}>
-                Begin Your Child’s Journey in Sacred & Academic Learning
-              </h3>
-              <p style={{ color: '#CBD5E1', marginBottom: 0, maxWidth: '640px' }}>
-                Complete the online admission form, securely upload documents, preview your entry,
-                and download or print the official application with your unique Application ID.
-              </p>
+          <RevealSection>
+            <div className="admission-cta-banner islamic-pattern-dark">
+              <div>
+                <span className="badge badge-gold" style={{ color: '#E5CA84', marginBottom: '0.6rem' }}>
+                  Admissions Open • Academic Year 2026
+                </span>
+                <h3 style={{ color: '#FFFFFF', fontSize: '1.95rem', marginBottom: '0.4rem' }}>
+                  Begin Your Child’s Journey in Sacred & Academic Learning
+                </h3>
+                <p style={{ color: '#CBD5E1', marginBottom: 0, maxWidth: '640px' }}>
+                  Complete the online admission form, securely upload documents, preview your entry,
+                  and download or print the official application with your unique Application ID.
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <Link to="/admission" className="btn btn-gold">
+                  <FilePlus2 size={18} /> Apply Online Now
+                </Link>
+                <Link to="/parent/login" className="btn hero-outline-btn">
+                  Parent Portal
+                </Link>
+              </div>
             </div>
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <Link to="/admission" className="btn btn-gold">
-                <FilePlus2 size={18} /> Apply Online Now
-              </Link>
-              <Link to="/parent/login" className="btn hero-outline-btn">
-                Parent Portal
-              </Link>
-            </div>
-          </div>
+          </RevealSection>
         </div>
       </section>
 
       {/* G. GALLERY */}
-      <section id="gallery" className="section-pad" style={{ background: 'var(--bg-subtle)' }}>
+      <section
+        id="gallery"
+        className="section-pad"
+        style={{ background: 'var(--bg-subtle)', borderTop: '1px solid var(--border-gold)' }}
+      >
         <div className="container">
-          <div className="section-header">
+          <RevealSection className="section-header">
             <span className="section-kicker">Campus & Activities</span>
             <h2 className="section-title">Photo & Video Gallery</h2>
             <div className="gold-divider">
               <span style={{ color: '#C9A34E' }}>✦</span>
             </div>
-          </div>
+          </RevealSection>
 
           <div className="gallery-filter-bar">
             {['all', 'photo', 'video'].map((f) => (
@@ -488,7 +530,7 @@ export default function HomePage() {
           </div>
 
           {filteredGallery.length === 0 ? (
-            <div className="card" style={{ textAlign: 'center', padding: '2.5rem' }}>
+            <div className="card card-gold" style={{ textAlign: 'center', padding: '2.5rem' }}>
               <ImageIcon size={34} color="#C9A34E" style={{ margin: '0 auto 0.6rem' }} />
               <h4>Gallery Media Managed by Administration</h4>
               <p style={{ color: 'var(--text-muted)', marginBottom: 0 }}>
@@ -496,82 +538,115 @@ export default function HomePage() {
               </p>
             </div>
           ) : (
-            <div className="gallery-grid">
+            <StaggerContainer className="gallery-grid">
               {filteredGallery.map((item) => (
-                <div
+                <StaggerItem
                   key={item.id}
                   className="gallery-card card-gold"
                   onClick={() => setLightboxItem(item)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => e.key === 'Enter' && setLightboxItem(item)}
                 >
                   <div className="gallery-thumb">
                     <img
-                      src={item.type === 'video' ? item.thumbnailUrl || '/images/madrasa-logo.jpg' : item.url}
+                      src={
+                        item.type === 'video'
+                          ? item.thumbnailUrl || '/images/madrasa-logo.png'
+                          : item.url
+                      }
                       alt={item.title}
                       loading="lazy"
                     />
+                    <div className="gallery-overlay">
+                      <span className="badge badge-gold" style={{ color: '#E5CA84' }}>
+                        {item.type === 'video' ? 'Watch Video' : 'View Photo'}
+                      </span>
+                    </div>
                     {item.type === 'video' && (
                       <div className="gallery-play-badge">
-                        <PlayCircle size={40} color="#FFFFFF" />
+                        <PlayCircle size={42} color="#FFFFFF" />
                       </div>
                     )}
                   </div>
                   <div className="gallery-meta">
                     <span className="badge badge-gold">{item.category || item.type}</span>
-                    <h4 style={{ margin: '0.35rem 0 0.15rem', fontSize: '1.08rem' }}>{item.title}</h4>
+                    <h4 style={{ margin: '0.35rem 0 0.15rem', fontSize: '1.12rem' }}>{item.title}</h4>
                     {item.caption && (
-                      <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                      <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-muted)' }}>
                         {item.caption}
                       </p>
                     )}
                   </div>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerContainer>
           )}
         </div>
       </section>
 
       {/* H. LATEST ANNOUNCEMENTS */}
-      <section id="announcements" className="section-pad">
+      <section
+        id="announcements"
+        className="section-pad navy-section-band islamic-pattern-dark"
+        style={{ borderTop: '2px solid rgba(201,163,78,0.45)', borderBottom: '2px solid rgba(201,163,78,0.45)' }}
+      >
         <div className="container">
-          <div className="section-header">
-            <span className="section-kicker">Circulars & Events</span>
-            <h2 className="section-title">Latest Announcements</h2>
+          <RevealSection className="section-header">
+            <span
+              className="section-kicker"
+              style={{ background: 'rgba(201,163,78,0.18)', color: '#E5CA84' }}
+            >
+              Circulars & Events
+            </span>
+            <h2 className="section-title" style={{ color: '#FFFFFF' }}>
+              Latest Announcements
+            </h2>
             <div className="gold-divider">
-              <span style={{ color: '#C9A34E' }}>✦</span>
+              <span style={{ color: '#E5CA84' }}>✦</span>
             </div>
-          </div>
+          </RevealSection>
 
-          {announcements.length === 0 ? (
-            <div className="card" style={{ textAlign: 'center', padding: '2.25rem' }}>
+          {effectiveAnnouncements.length === 0 ? (
+            <div className="card card-gold" style={{ textAlign: 'center', padding: '2.25rem' }}>
               <Calendar size={32} color="#C9A34E" style={{ margin: '0 auto 0.6rem' }} />
               <h4>No Public Announcements Posted Yet</h4>
               <p style={{ color: 'var(--text-muted)', marginBottom: 0 }}>
-                Important notices, admission dates, and examination circulars published by the Admin
-                will be displayed here in real time.
+                Important notices, admission dates, and examination circulars will appear here.
               </p>
             </div>
           ) : (
-            <div className="announcements-grid">
-              {announcements.slice(0, 6).map((ann) => (
-                <div key={ann.id} className="card card-gold card-hover">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
-                    <span className="badge badge-gold">{ann.category || 'Notice'}</span>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <StaggerContainer className="announcements-grid">
+              {effectiveAnnouncements.slice(0, 6).map((ann) => (
+                <StaggerItem key={ann.id} className="program-dark-card card-hover">
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: '0.6rem'
+                    }}
+                  >
+                    <span className="badge badge-gold" style={{ color: '#E5CA84' }}>
+                      {ann.category || 'Notice'}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '0.78rem',
+                        color: '#CBD5E1',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px'
+                      }}
+                    >
                       {ann.isPinned && <Pin size={13} color="#C9A34E" />}
                       {ann.eventDate || formatDate(ann.createdAt)}
                     </span>
                   </div>
-                  <h4 style={{ fontSize: '1.22rem' }}>{ann.title}</h4>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: 0 }}>
+                  <h4 style={{ fontSize: '1.25rem', color: '#FFFFFF' }}>{ann.title}</h4>
+                  <p style={{ color: '#CBD5E1', fontSize: '0.9rem', marginBottom: 0 }}>
                     {ann.content}
                   </p>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerContainer>
           )}
         </div>
       </section>
@@ -579,17 +654,17 @@ export default function HomePage() {
       {/* I. CONTACT SECTION */}
       <section id="contact" className="section-pad islamic-pattern-bg">
         <div className="container">
-          <div className="section-header">
+          <RevealSection className="section-header">
             <span className="section-kicker">Reach Our Campus</span>
             <h2 className="section-title">Contact & Campus Location</h2>
             <div className="gold-divider">
               <span style={{ color: '#C9A34E' }}>✦</span>
             </div>
-          </div>
+          </RevealSection>
 
           <div className="contact-grid">
-            <div className="contact-info-col">
-              <div className="card card-gold">
+            <RevealSection className="contact-info-col">
+              <div className="card card-gold card-hover">
                 <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Madrasa Office Details</h3>
                 <div className="contact-detail-list">
                   <div className="contact-detail-item">
@@ -597,9 +672,9 @@ export default function HomePage() {
                     <div>
                       <strong>Address</strong>
                       <p>
-                        {siteContent.contact.addressLine1}
+                        {effectiveContent.contact.addressLine1}
                         <br />
-                        {siteContent.contact.addressLine2}
+                        {effectiveContent.contact.addressLine2}
                       </p>
                     </div>
                   </div>
@@ -607,21 +682,21 @@ export default function HomePage() {
                     <Phone size={20} color="#C9A34E" />
                     <div>
                       <strong>Phone Number</strong>
-                      <p>{siteContent.contact.phone}</p>
+                      <p>{effectiveContent.contact.phone}</p>
                     </div>
                   </div>
                   <div className="contact-detail-item">
                     <Mail size={20} color="#C9A34E" />
                     <div>
                       <strong>Official Email</strong>
-                      <p>{siteContent.contact.email}</p>
+                      <p>{effectiveContent.contact.email}</p>
                     </div>
                   </div>
                   <div className="contact-detail-item">
                     <Clock size={20} color="#C9A34E" />
                     <div>
                       <strong>Office Hours</strong>
-                      <p>{siteContent.contact.officeHours}</p>
+                      <p>{effectiveContent.contact.officeHours}</p>
                     </div>
                   </div>
                 </div>
@@ -642,15 +717,15 @@ export default function HomePage() {
               <div className="map-frame-card card-gold">
                 <iframe
                   title="Madrasa Al Shaikh Mahfooz Qasmi Location Map"
-                  src={siteContent.contact.mapsEmbedUrl}
+                  src={effectiveContent.contact.mapsEmbedUrl}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                   allowFullScreen
                 />
               </div>
-            </div>
+            </RevealSection>
 
-            <div className="card card-gold">
+            <RevealSection delay={0.1} className="card card-gold">
               <h3 style={{ fontSize: '1.5rem', marginBottom: '0.4rem' }}>Send an Enquiry</h3>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.25rem' }}>
                 Have a question about admissions, curriculum, or visiting the Madrasa? Write to us
@@ -729,72 +804,104 @@ export default function HomePage() {
                   </button>
                 </div>
               </form>
-            </div>
+            </RevealSection>
           </div>
         </div>
       </section>
 
-      <Footer siteContent={siteContent} />
+      <Footer siteContent={effectiveContent} />
 
-      {/* Lightbox Modal */}
-      {lightboxItem && (
-        <div className="modal-backdrop" onClick={() => setLightboxItem(null)}>
-          <div
-            className="modal-panel modal-panel-lg"
-            onClick={(e) => e.stopPropagation()}
-            style={{ padding: '1.25rem' }}
+      {/* Lightbox Modal with Smooth AnimatePresence */}
+      <AnimatePresence>
+        {lightboxItem && (
+          <motion.div
+            className="modal-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxItem(null)}
           >
-            <div className="modal-header">
-              <div>
-                <span className="badge badge-gold">{lightboxItem.category || lightboxItem.type}</span>
-                <h3 style={{ margin: '0.25rem 0 0' }}>{lightboxItem.title}</h3>
-              </div>
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                onClick={() => setLightboxItem(null)}
-              >
-                <X size={16} /> Close
-              </button>
-            </div>
-            {lightboxItem.type === 'video' ? (
-              lightboxItem.youtubeId ? (
-                <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0 }}>
-                  <iframe
-                    src={`https://www.youtube.com/embed/${lightboxItem.youtubeId}`}
-                    title={lightboxItem.title}
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      width: '100%',
-                      height: '100%',
-                      border: 0,
-                      borderRadius: '10px'
-                    }}
-                    allowFullScreen
-                  />
+            <motion.div
+              className="modal-panel modal-panel-lg"
+              initial={{ opacity: 0, scale: 0.94, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.24 }}
+              onClick={(e) => e.stopPropagation()}
+              style={{ padding: '1.25rem' }}
+            >
+              <div className="modal-header">
+                <div>
+                  <span className="badge badge-gold">
+                    {lightboxItem.category || lightboxItem.type}
+                  </span>
+                  <h3 style={{ margin: '0.25rem 0 0' }}>{lightboxItem.title}</h3>
                 </div>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => setLightboxItem(null)}
+                >
+                  <X size={16} /> Close
+                </button>
+              </div>
+              {lightboxItem.type === 'video' ? (
+                lightboxItem.youtubeId ? (
+                  <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0 }}>
+                    <iframe
+                      src={`https://www.youtube.com/embed/${lightboxItem.youtubeId}`}
+                      title={lightboxItem.title}
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        width: '100%',
+                        height: '100%',
+                        border: 0,
+                        borderRadius: '10px'
+                      }}
+                      allowFullScreen
+                    />
+                  </div>
+                ) : (
+                  <video
+                    src={lightboxItem.url}
+                    controls
+                    style={{ width: '100%', borderRadius: '10px' }}
+                  />
+                )
               ) : (
-                <video src={lightboxItem.url} controls style={{ width: '100%', borderRadius: '10px' }} />
-              )
-            ) : (
-              <img
-                src={lightboxItem.url}
-                alt={lightboxItem.title}
-                style={{ width: '100%', maxHeight: '70vh', objectFit: 'contain', borderRadius: '10px' }}
-              />
-            )}
-            {lightboxItem.caption && (
-              <p style={{ marginTop: '0.85rem', marginBottom: 0, color: 'var(--text-secondary)' }}>
-                {lightboxItem.caption}
-              </p>
-            )}
-          </div>
-        </div>
-      )}
+                <img
+                  src={lightboxItem.url}
+                  alt={lightboxItem.title}
+                  style={{
+                    width: '100%',
+                    maxHeight: '70vh',
+                    objectFit: 'contain',
+                    borderRadius: '10px'
+                  }}
+                />
+              )}
+              {lightboxItem.caption && (
+                <p style={{ marginTop: '0.85rem', marginBottom: 0, color: 'var(--text-secondary)' }}>
+                  {lightboxItem.caption}
+                </p>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
+
+const heroItemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
+  }
+};
 
 function StatTile({ icon: Icon, value, label, accent }) {
   return (
@@ -803,7 +910,9 @@ function StatTile({ icon: Icon, value, label, accent }) {
         <Icon size={24} />
       </div>
       <div>
-        <div className="stat-tile-value">{Number(value || 0).toLocaleString('en-IN')}</div>
+        <div className="stat-tile-value">
+          <AnimatedCounter value={value} />
+        </div>
         <div className="stat-tile-label">{label}</div>
       </div>
     </div>
