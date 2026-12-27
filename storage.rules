@@ -1,0 +1,57 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid))
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin'
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.active != false;
+    }
+
+    function isParentOfStudent(studentId) {
+      return isSignedIn()
+        && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid))
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'parent'
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.active != false
+        && studentId in firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.linkedStudentIds;
+    }
+
+    function isValidDocumentUpload() {
+      return request.resource.size <= 5 * 1024 * 1024
+        && (
+          request.resource.contentType.matches('image/(jpeg|jpg|png|webp)')
+          || request.resource.contentType == 'application/pdf'
+        );
+    }
+
+    // Public gallery images/videos (read-only for public, admin-only write)
+    match /gallery/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && request.resource.size <= 25 * 1024 * 1024;
+    }
+
+    // Admission documents: private upload only, NEVER publicly readable (Admin read only)
+    match /admissions/{applicationId}/{fileName} {
+      allow create: if isValidDocumentUpload();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Student photos and authorized documents: strictly Admin or linked Parent
+    match /students/{studentId}/{allPaths=**} {
+      allow read: if isAdmin() || isParentOfStudent(studentId);
+      allow write: if isAdmin() && isValidDocumentUpload();
+    }
+
+    // Teacher profile images
+    match /teachers/{teacherId}/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin() && isValidDocumentUpload();
+    }
+  }
+}

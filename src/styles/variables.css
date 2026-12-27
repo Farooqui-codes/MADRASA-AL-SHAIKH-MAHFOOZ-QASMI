@@ -1,0 +1,76 @@
+:root {
+  /* Core Institutional Brand Colors */
+  --navy: #101F43;
+  --navy-deep: #09142E;
+  --navy-soft: #1B3166;
+  --emerald: #07583D;
+  --emerald-dark: #043E2B;
+  --emerald-light: #0E7A56;
+  --gold: #C9A34E;
+  --gold-light: #E2C77E;
+  --gold-dark: #A68232;
+  --ivory: #F8F6EF;
+  --ivory-deep: #EFECE0;
+  --white: #FFFFFF;
+
+  /* Semantic Tokens (Light Mode Default) */
+  --bg-page: #F8F6EF;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F2EFE4;
+  --bg-elevated: #FFFFFF;
+  --text-primary: #101F43;
+  --text-secondary: #43506C;
+  --text-muted: #6C778F;
+  --border-color: rgba(16, 31, 67, 0.12);
+  --border-gold: rgba(201, 163, 78, 0.42);
+  --shadow-sm: 0 2px 10px rgba(16, 31, 67, 0.05);
+  --shadow-md: 0 10px 30px rgba(16, 31, 67, 0.08);
+  --shadow-lg: 0 20px 50px rgba(16, 31, 67, 0.14);
+
+  /* Status Colors */
+  --success-bg: #E6F4EE;
+  --success-text: #07583D;
+  --warning-bg: #FEF6E4;
+  --warning-text: #946200;
+  --danger-bg: #FDECEC;
+  --danger-text: #A61B1B;
+  --info-bg: #EBF1FC;
+  --info-text: #1B3E80;
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-arabic: 'Amiri', serif;
+
+  /* Radius & Spacing */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --container-max: 1260px;
+  --transition: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme='dark'] {
+  --bg-page: #0B152C;
+  --bg-surface: #122144;
+  --bg-subtle: #182A54;
+  --bg-elevated: #16264E;
+  --text-primary: #F8F6EF;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --border-color: rgba(201, 163, 78, 0.22);
+  --border-gold: rgba(201, 163, 78, 0.45);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.45);
+
+  --success-bg: rgba(7, 88, 61, 0.3);
+  --success-text: #6EE7B7;
+  --warning-bg: rgba(201, 163, 78, 0.2);
+  --warning-text: #FCD34D;
+  --danger-bg: rgba(166, 27, 27, 0.28);
+  --danger-text: #FCA5A5;
+  --info-bg: rgba(59, 130, 246, 0.22);
+  --info-text: #93C5FD;
+}

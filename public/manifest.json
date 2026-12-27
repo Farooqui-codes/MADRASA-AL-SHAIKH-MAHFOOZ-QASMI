@@ -1,0 +1,17 @@
+{
+  "name": "Madrasa Al Shaikh Mahfooz Qasmi",
+  "short_name": "MSMQ Malegaon",
+  "description": "Official digital platform of Madrasa Al Shaikh Mahfooz Qasmi, Malegaon, Maharashtra, India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8F6EF",
+  "theme_color": "#101F43",
+  "icons": [
+    {
+      "src": "/images/madrasa-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
