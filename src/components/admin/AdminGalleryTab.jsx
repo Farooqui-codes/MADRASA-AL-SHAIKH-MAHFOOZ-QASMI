@@ -78,7 +78,7 @@ export default function AdminGalleryTab({ gallery = [], onRefresh }) {
       {gallery.length === 0 ? (
         <EmptyState icon={ImageIcon} title="Gallery is Empty" description="Upload photos or add event videos to display on the homepage." />
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '1rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))', gap: '1rem' }}>
           {gallery.map((item) => (
             <div key={item.id} className="card card-gold" style={{ padding: 0, overflow: 'hidden' }}>
               <img

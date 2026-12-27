@@ -19,6 +19,8 @@ import FirebaseSetupBanner from '../components/common/FirebaseSetupBanner';
 import MadrasaLogo from '../components/common/MadrasaLogo';
 import PrintableAdmissionForm from '../components/common/PrintableAdmissionForm';
 import { useToast } from '../contexts/ToastContext';
+import { useDemo } from '../contexts/DemoContext';
+import { isFirebaseConfigured } from '../firebase/config';
 import { fetchPublicPrograms } from '../services/publicService';
 import { submitAdmissionApplication } from '../services/admissionService';
 import {
@@ -82,12 +84,14 @@ export default function AdmissionPage() {
   const printableRef = useRef(null);
 
   const toast = useToast();
+  const { demoEnabled, demoStore } = useDemo();
 
   useEffect(() => {
     fetchPublicPrograms().then((list) => {
-      setPrograms(list);
-      if (!form.applyingFor && list.length > 0) {
-        setForm((prev) => ({ ...prev, applyingFor: list[0].title }));
+      const effective = list.length > 0 ? list : !isFirebaseConfigured && demoEnabled ? demoStore.programs : [];
+      setPrograms(effective);
+      if (!form.applyingFor && effective.length > 0) {
+        setForm((prev) => ({ ...prev, applyingFor: effective[0].title }));
       }
     });
   }, []);
@@ -253,7 +257,7 @@ export default function AdmissionPage() {
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
               {['1. Fill Form', '2. Preview & Edit', '3. Print / PDF'].map((label, idx) => {
                 const active =
                   (idx === 0 && step === 'form') ||
@@ -599,12 +603,16 @@ export default function AdmissionPage() {
                         justifyContent: 'space-between',
                         gap: '0.75rem',
                         cursor: 'pointer',
-                        background: 'var(--bg-subtle)'
+                        background: 'var(--bg-subtle)',
+                        minWidth: 0,
+                        maxWidth: '100%'
                       }}
                     >
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.86rem', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        <Upload size={16} color="#C9A34E" />
-                        {files[docDef.key] ? files[docDef.key].name : 'Choose JPG, PNG, WebP or PDF'}
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.86rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0, flex: 1 }}>
+                        <Upload size={16} color="#C9A34E" style={{ flexShrink: 0 }} />
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {files[docDef.key] ? files[docDef.key].name : 'Choose JPG, PNG, WebP or PDF'}
+                        </span>
                       </span>
                       <input
                         type="file"

@@ -98,7 +98,7 @@ export default function AdminVideosTab({
           description="Share private Hifz/Tajweed progress clips or educational lessons for authorized parents."
         />
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: '1.15rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 270px), 1fr))', gap: '1.15rem' }}>
           {videos.map((v) => {
             const ytId = v.youtubeId || extractYouTubeId(v.videoUrl);
             const thumb = v.thumbnailUrl || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '');

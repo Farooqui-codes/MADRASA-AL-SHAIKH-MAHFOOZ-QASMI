@@ -722,7 +722,7 @@ export const DEMO_VIDEOS = [
     description: 'Teacher-recorded private recitation review highlighting Makharij accuracy and smooth Murajaah pace.',
     videoUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
     youtubeId: 'aqz-KE-bpKQ',
-    thumbnailUrl: makeSvgCard('Hifz Progress Video', 'Zaid Shaikh • Para 15 Recitation Check', '#07583D'),
+    thumbnailUrl: '/images/gallery-quran-hall.jpg',
     targetType: 'student',
     studentId: 'MSMQ-2026-0001',
     allowedStudentIds: ['MSMQ-2026-0001'],
@@ -735,7 +735,7 @@ export const DEMO_VIDEOS = [
     description: 'Practice lesson by Qari Rizwan Ahmad Nadwi for parents to assist daily home Tajweed revision.',
     videoUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
     youtubeId: 'aqz-KE-bpKQ',
-    thumbnailUrl: makeSvgCard('Tajweed Revision Lesson', 'Nazira Quran & Tajweed Class', '#101F43'),
+    thumbnailUrl: '/images/gallery-study.jpg',
     targetType: 'program',
     program: 'Nazira Quran & Tajweed',
     allowedStudentIds: ['MSMQ-2026-0002', 'MSMQ-2026-0006', 'MSMQ-2026-0009', 'MSMQ-2026-0012'],
@@ -748,7 +748,7 @@ export const DEMO_VIDEOS = [
     description: 'Guidelines from the Principal on establishing calm, consistent Quran revision routines at home.',
     videoUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
     youtubeId: 'aqz-KE-bpKQ',
-    thumbnailUrl: makeSvgCard('Parent Orientation', 'All Registered Parents • Tarbiyah Guide', '#043E2B'),
+    thumbnailUrl: '/images/gallery-campus.jpg',
     targetType: 'all_parents',
     allowedStudentIds: [],
     publishedDate: `${currentMonth}-04`,
@@ -807,34 +807,34 @@ export const DEMO_GALLERY = [
   {
     id: 'demo-gal-1',
     type: 'photo',
-    title: 'Main Darul Quran & Hifz Halqa Hall',
-    caption: 'Calm, disciplined Quran memorization circles under experienced Huffaz.',
+    title: 'Madrasa Campus Courtyard & Archways',
+    caption: 'Serene Indo-Islamic courtyard and morning academic veranda.',
     category: 'Campus',
-    url: makeSvgCard('Darul Quran & Hifz Hall', 'Morning Sabq & Murajaah Circles', '#07583D')
+    url: '/images/gallery-campus.jpg'
   },
   {
     id: 'demo-gal-2',
     type: 'photo',
-    title: 'Islamic Library & Alimiyat Study Wing',
-    caption: 'Classical Tafsir, Hadith, Fiqh, and Arabic literature reference collection.',
-    category: 'Facilities',
-    url: makeSvgCard('Islamic Reference Library', 'Classical Texts of Tafsir, Hadith & Fiqh', '#101F43')
+    title: 'Darul Quran & Hifz Halqa Hall',
+    caption: 'Calm, disciplined Quran memorization circles with traditional wooden Rehals.',
+    category: 'Classes',
+    url: '/images/gallery-quran-hall.jpg'
   },
   {
     id: 'demo-gal-3',
     type: 'photo',
-    title: 'Annual Jalsa-e-Dastarbandi & Awards',
-    caption: 'Honoring Farigh Huffaz and top scholars with certificates and encouragement.',
-    category: 'Events',
-    url: makeSvgCard('Jalsa & Award Ceremony', 'Celebrating Farigh Scholars & Huffaz', '#043E2B')
+    title: 'Arabic Calligraphy & Classical Study Desk',
+    caption: 'Guided Arabic grammar, Qalam writing, and classical text study.',
+    category: 'Classes',
+    url: '/images/gallery-study.jpg'
   },
   {
     id: 'demo-gal-4',
     type: 'photo',
-    title: 'Tajweed & Arabic Calligraphy Workshop',
-    caption: 'Weekly student workshops focusing on Makharij precision and neat Arabic script.',
-    category: 'Classes',
-    url: makeSvgCard('Tajweed & Arabic Workshop', 'Guided Practice with Asatizah', '#1B3166')
+    title: 'Maktaba & Classical Islamic Reference Wing',
+    caption: 'Quiet study and reference environment for Tafsir, Hadith, and Fiqh.',
+    category: 'Facilities',
+    url: '/images/gallery-campus.jpg'
   }
 ];
 

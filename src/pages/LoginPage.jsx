@@ -117,7 +117,7 @@ export default function LoginPage({ portalType = 'parent' }) {
       >
         <div
           className="card card-gold"
-          style={{ width: '100%', maxWidth: '480px', padding: '2.2rem' }}
+          style={{ width: '100%', maxWidth: '480px', padding: 'clamp(1.25rem, 4vw, 2.2rem)' }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
             <Link

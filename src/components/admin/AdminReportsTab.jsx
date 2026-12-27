@@ -180,7 +180,7 @@ export default function AdminReportsTab({ students = [], admissions = [], progre
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.15rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 270px), 1fr))', gap: '1.15rem' }}>
         {reportCards.map((rc) => (
           <div key={rc.title} className="card card-gold" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
             <div>

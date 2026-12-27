@@ -1,103 +1,97 @@
 .hero-section {
   position: relative;
-  background: radial-gradient(circle at 20% 20%, rgba(7, 88, 61, 0.38), transparent 45%),
-    linear-gradient(145deg, #071024 0%, #101F43 52%, #062F22 100%);
+  background-color: #081228;
   color: #FFFFFF;
-  padding: 8.5rem 0 6.75rem;
+  padding: 8.25rem 0 6.5rem;
   overflow: hidden;
   border-bottom: 3px solid #C9A34E;
 }
 
-.hero-glow {
+.hero-bg-photo {
   position: absolute;
-  width: 460px;
-  height: 460px;
-  border-radius: 50%;
-  filter: blur(115px);
-  pointer-events: none;
-  opacity: 0.36;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.2;
+  filter: saturate(0.85);
 }
 
-.hero-glow-left {
-  top: -120px;
-  left: -100px;
-  background: #07583D;
-}
-
-.hero-glow-right {
-  bottom: -140px;
-  right: -80px;
-  background: #C9A34E;
-  opacity: 0.24;
+.hero-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(8, 18, 40, 0.94) 0%,
+    rgba(16, 31, 67, 0.85) 55%,
+    rgba(5, 55, 38, 0.86) 100%
+  );
 }
 
 .hero-grid {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: 1.2fr 0.88fr;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
   align-items: center;
-  gap: 3rem;
+  gap: 2.75rem;
+}
+
+.hero-grid > * {
+  min-width: 0;
 }
 
 .hero-bismillah {
-  font-size: 1.65rem;
+  font-size: clamp(1.3rem, 2.4vw, 1.65rem);
   color: #E5CA84;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
 }
 
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.38rem 1rem;
-  border-radius: 999px;
-  background: rgba(201, 163, 78, 0.16);
-  border: 1px solid rgba(201, 163, 78, 0.55);
-  color: #E5CA84;
-  font-size: 0.8rem;
+.hero-location-line {
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  margin-bottom: 1.1rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #C9A34E;
+  margin-bottom: 0.85rem;
 }
 
 .hero-title {
   color: #FFFFFF;
-  font-size: clamp(2.4rem, 4.4vw, 3.7rem);
-  line-height: 1.1;
+  font-size: clamp(2.15rem, 4.3vw, 3.65rem);
+  line-height: 1.08;
   margin-bottom: 0.9rem;
 }
 
 .hero-tagline {
   font-family: var(--font-serif);
-  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  font-size: clamp(1.18rem, 2vw, 1.58rem);
   font-style: italic;
   color: #E5CA84;
-  margin-bottom: 1rem;
+  margin-bottom: 0.95rem;
 }
 
 .hero-subtitle {
-  color: #CBD5E1;
-  font-size: 1.03rem;
-  max-width: 600px;
+  color: #D5DCE6;
+  font-size: 1rem;
+  max-width: 580px;
   margin-bottom: 1.85rem;
 }
 
 .hero-cta-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.9rem;
+  gap: 0.85rem;
   margin-bottom: 2rem;
 }
 
 .hero-outline-btn {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
   color: #FFFFFF;
-  border: 1px solid rgba(201, 163, 78, 0.6);
+  border: 1px solid rgba(201, 163, 78, 0.65);
 }
 
 .hero-outline-btn:hover {
-  background: rgba(201, 163, 78, 0.2);
+  background: rgba(201, 163, 78, 0.18);
   border-color: #E5CA84;
   transform: translateY(-2px);
 }
@@ -105,179 +99,195 @@
 .hero-trust-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem;
+  gap: 0.9rem 1.5rem;
   font-size: 0.84rem;
-  color: #E2E8F0;
+  color: #CBD5E1;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(201, 163, 78, 0.25);
 }
 
 .hero-trust-strip span {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
-/* Mihrab Visual Card showcasing the transparent circular logo */
-.hero-mihrab-card {
-  background: linear-gradient(160deg, rgba(16, 31, 67, 0.94), rgba(7, 88, 61, 0.62));
-  border: 2px solid rgba(201, 163, 78, 0.68);
-  border-radius: 230px 230px 26px 26px;
-  padding: 1.25rem;
-  box-shadow: 0 30px 64px rgba(0, 0, 0, 0.48), 0 0 40px rgba(201, 163, 78, 0.14);
+/* Architectural Crest Frame showcasing the transparent circular logo */
+.hero-crest-frame {
+  background: rgba(9, 20, 46, 0.65);
+  border: 1px solid rgba(201, 163, 78, 0.58);
+  padding: 0.75rem;
+  border-radius: 16px;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45);
 }
 
-.mihrab-arch-inner {
-  border: 1px solid rgba(201, 163, 78, 0.42);
-  border-radius: 218px 218px 18px 18px;
-  padding: 2.4rem 1.5rem 1.75rem;
+.hero-crest-inner {
+  border: 1px solid rgba(201, 163, 78, 0.35);
+  border-radius: 10px;
+  padding: 2.1rem 1.4rem 1.65rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 1.2rem;
-  background: radial-gradient(circle at top, rgba(201, 163, 78, 0.18), transparent 72%);
+  gap: 1.15rem;
+  background: radial-gradient(circle at center, rgba(7, 88, 61, 0.28), rgba(9, 20, 46, 0.85));
 }
 
 .logo-halo {
   display: flex;
   align-items: center;
   justify-content: center;
-  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.48));
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.48));
 }
 
-.mihrab-caption {
+.crest-caption {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
 
-/* Live Stats Band */
+/* Editorial Statistics Ledger */
 .stats-band {
-  margin-top: -3.2rem;
+  margin-top: -2.85rem;
   position: relative;
   z-index: 10;
-  padding-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
 }
 
 .stats-bar-card {
   background: var(--bg-card-grad);
   border: 1px solid var(--border-gold);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg), var(--shadow-gold);
-  padding: 1.55rem;
+  border-top: 3px solid var(--gold);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 1.4rem 1.25rem;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: 1rem;
+}
+
+.stats-bar-card > * {
+  min-width: 0;
 }
 
 .stat-tile {
-  display: flex;
-  align-items: center;
-  gap: 0.95rem;
-  padding: 0.55rem 0.75rem;
+  padding: 0.35rem 0.9rem;
   border-right: 1px solid var(--border-color);
-  transition: transform 0.25s ease;
-}
-
-.stat-tile:hover {
-  transform: translateY(-2px);
+  text-align: center;
 }
 
 .stat-tile:last-child {
   border-right: none;
 }
 
-.stat-tile-icon {
-  width: 54px;
-  height: 54px;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
 .stat-tile-value {
   font-family: var(--font-serif);
-  font-size: 2.05rem;
+  font-size: 2.25rem;
   font-weight: 700;
   line-height: 1.05;
   color: var(--text-primary);
 }
 
 .stat-tile-label {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: var(--text-secondary);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-top: 0.35rem;
 }
 
 .stats-live-note {
   text-align: center;
-  font-size: 0.77rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
-  margin-top: 0.75rem;
+  margin-top: 0.7rem;
   margin-bottom: 0;
 }
 
-/* About */
+/* About — Archival Chronicle Layout */
 .about-grid {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
 }
 
-.about-pill-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 1.25rem;
-}
-
-.about-subbox {
-  background: var(--bg-subtle);
-  padding: 1.05rem;
+.about-photo-frame {
   border-radius: var(--radius-sm);
-  border-left: 3px solid var(--gold);
+  overflow: hidden;
+  border: 1px solid var(--border-gold);
+  margin-bottom: 1.25rem;
+  height: 220px;
 }
 
-.about-subbox h4 {
-  font-size: 1.08rem;
+.about-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mandate-list {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--border-gold);
+}
+
+.mandate-row {
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.mandate-row h4 {
+  font-size: 1.2rem;
+  color: var(--emerald);
   margin-bottom: 0.35rem;
 }
 
-.about-subbox p {
-  font-size: 0.88rem;
-  color: var(--text-secondary);
+[data-theme='dark'] .mandate-row h4 {
+  color: var(--gold-light);
+}
+
+.mandate-row p {
   margin-bottom: 0;
+  color: var(--text-secondary);
+  font-size: 0.93rem;
 }
 
-.about-pillars {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-/* Programs & Dark Band Cards */
+/* Programs Prospectus */
 .programs-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.4rem;
 }
 
+.programs-grid > * {
+  min-width: 0;
+}
+
 .program-dark-card {
-  background: linear-gradient(160deg, rgba(16, 31, 67, 0.9) 0%, rgba(9, 20, 46, 0.96) 100%);
-  border: 1px solid rgba(201, 163, 78, 0.45);
-  border-radius: var(--radius-md);
-  padding: 1.6rem;
+  background: rgba(9, 20, 46, 0.86);
+  border: 1px solid rgba(201, 163, 78, 0.42);
+  border-left: 4px solid #C9A34E;
+  border-radius: var(--radius-sm);
+  padding: 1.65rem;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
   transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.program-dark-card:hover {
+  transform: translateY(-4px);
+  border-color: #E5CA84;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3);
 }
 
 .program-card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .program-highlights {
@@ -291,23 +301,51 @@
 
 .program-highlights li {
   display: flex;
-  align-items: center;
-  gap: 0.45rem;
+  align-items: flex-start;
+  gap: 0.5rem;
 }
 
-/* Why Choose + Admission Banner */
+.program-highlights li svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+/* Pillars of Tarbiyah (01 - 04 Editorial Grid) */
 .why-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.2rem;
+  gap: 1.25rem;
   margin-bottom: 3rem;
 }
 
+.why-grid > * {
+  min-width: 0;
+}
+
+.pillar-card {
+  border-top: 3px solid var(--gold);
+  padding-top: 1.25rem;
+}
+
+.pillar-index {
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--gold-dark);
+  line-height: 1;
+}
+
+[data-theme='dark'] .pillar-index {
+  color: var(--gold-light);
+}
+
 .admission-cta-banner {
-  background: linear-gradient(135deg, #101F43 0%, #07583D 100%);
-  border: 2px solid #C9A34E;
-  border-radius: var(--radius-lg);
-  padding: 2.35rem;
+  position: relative;
+  overflow: hidden;
+  background-color: #09142E;
+  border: 1px solid #C9A34E;
+  border-radius: var(--radius-md);
+  padding: 2.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -320,6 +358,7 @@
 .gallery-filter-bar {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 0.6rem;
   margin-bottom: 2rem;
 }
@@ -330,23 +369,27 @@
   gap: 1.35rem;
 }
 
+.gallery-grid > * {
+  min-width: 0;
+}
+
 .gallery-card {
   background: var(--bg-card-grad);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   overflow: hidden;
   cursor: pointer;
   transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
 }
 
 .gallery-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-lg), var(--shadow-gold);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
   border-color: var(--gold);
 }
 
 .gallery-thumb {
   position: relative;
-  height: 240px;
+  height: 250px;
   background: #09142E;
   overflow: hidden;
 }
@@ -359,19 +402,19 @@
 }
 
 .gallery-card:hover .gallery-thumb img {
-  transform: scale(1.06);
+  transform: scale(1.05);
 }
 
 .gallery-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 40%, rgba(9, 20, 46, 0.85) 100%);
+  background: linear-gradient(180deg, transparent 50%, rgba(9, 20, 46, 0.8) 100%);
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
   padding: 0.85rem;
   opacity: 0;
-  transition: opacity 0.28s ease;
+  transition: opacity 0.25s ease;
 }
 
 .gallery-card:hover .gallery-overlay {
@@ -398,17 +441,26 @@
   gap: 1.25rem;
 }
 
+.announcements-grid > * {
+  min-width: 0;
+}
+
 /* Contact */
 .contact-grid {
   display: grid;
-  grid-template-columns: 0.95fr 1.05fr;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   gap: 1.5rem;
+}
+
+.contact-grid > * {
+  min-width: 0;
 }
 
 .contact-info-col {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  min-width: 0;
 }
 
 .contact-detail-list {
@@ -420,12 +472,18 @@
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
+  min-width: 0;
+}
+
+.contact-detail-item > div {
+  min-width: 0;
 }
 
 .contact-detail-item p {
   margin: 0.15rem 0 0;
   color: var(--text-secondary);
   font-size: 0.9rem;
+  overflow-wrap: anywhere;
 }
 
 .map-frame-card {
@@ -445,7 +503,7 @@
   .hero-grid,
   .about-grid,
   .contact-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .stats-bar-card,
   .why-grid {
@@ -454,44 +512,51 @@
   .programs-grid,
   .gallery-grid,
   .announcements-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .stat-tile {
     border-right: none;
     border-bottom: 1px solid var(--border-color);
-    padding-bottom: 0.9rem;
+    padding-bottom: 0.85rem;
   }
 }
 
 @media (max-width: 640px) {
   .hero-section {
-    padding: 6.75rem 0 5.25rem;
+    padding: 5.75rem 0 3.75rem;
+  }
+  .stats-band {
+    margin-top: -1.75rem;
   }
   .stats-bar-card,
-  .why-grid,
-  .about-pill-grid {
-    grid-template-columns: 1fr;
+  .why-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stat-tile {
+    padding: 0.65rem 0.4rem;
   }
   .stat-tile:last-child {
     border-bottom: none;
-    padding-bottom: 0;
+    padding-bottom: 0.25rem;
   }
-  .hero-mihrab-card {
-    border-radius: 140px 140px 20px 20px;
-    padding: 0.9rem;
+  .hero-crest-frame {
+    padding: 0.5rem;
   }
-  .mihrab-arch-inner {
-    padding: 1.75rem 1rem 1.35rem;
+  .hero-crest-inner {
+    padding: 1.4rem 1rem 1.25rem;
   }
   .logo-halo .madrasa-logo-img {
-    width: clamp(150px, 46vw, 210px) !important;
-    height: clamp(150px, 46vw, 210px) !important;
+    width: clamp(148px, 44vw, 200px) !important;
+    height: clamp(148px, 44vw, 200px) !important;
   }
   .hero-cta-row .btn,
   .admission-cta-banner .btn {
     width: 100%;
   }
   .admission-cta-banner {
-    padding: 1.5rem;
+    padding: 1.4rem;
+  }
+  .gallery-thumb {
+    height: 205px;
   }
 }

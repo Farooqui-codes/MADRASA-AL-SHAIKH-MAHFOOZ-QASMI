@@ -238,7 +238,7 @@ export default function ParentDashboard() {
     childrenList.length > 1 ? (
       <select
         className="form-control"
-        style={{ width: '220px', padding: '0.4rem 0.7rem', fontSize: '0.84rem' }}
+        style={{ width: 'min(220px, 44vw)', padding: '0.4rem 0.65rem', fontSize: '0.82rem' }}
         value={selectedChildId}
         onChange={(e) => setSelectedChildId(e.target.value)}
         aria-label="Switch Child"
@@ -506,7 +506,7 @@ export default function ParentDashboard() {
               <input
                 type="month"
                 className="form-control"
-                style={{ width: '180px' }}
+                style={{ flex: '0 1 180px', minWidth: '140px' }}
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
               />
@@ -554,7 +554,7 @@ export default function ParentDashboard() {
             description="Private recitation clips or educational videos shared for your child or class will appear here."
           />
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: '1.15rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 270px), 1fr))', gap: '1.15rem' }}>
             {videos.map((v) => {
               const ytId = v.youtubeId || extractYouTubeId(v.videoUrl);
               const thumb = v.thumbnailUrl || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '');

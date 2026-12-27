@@ -23,7 +23,7 @@ export default function Footer({ siteContent = DEFAULT_SITE_CONTENT }) {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))',
             gap: '2.5rem',
             paddingBottom: '3rem',
             borderBottom: '1px solid rgba(201, 163, 78, 0.25)'

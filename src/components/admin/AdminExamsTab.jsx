@@ -280,7 +280,7 @@ export default function AdminExamsTab({ exams = [], students = [], programs = []
                 </div>
                 <div style={{ display: 'grid', gap: '0.5rem' }}>
                   {examForm.subjects.map((sub, idx) => (
-                    <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1.8fr 110px', gap: '0.5rem' }}>
+                    <div key={idx} className="exam-subject-row">
                       <input
                         className="form-control"
                         placeholder="Subject Name"
@@ -330,7 +330,7 @@ export default function AdminExamsTab({ exams = [], students = [], programs = []
             </div>
             <form onSubmit={handleSaveMarks} style={{ display: 'grid', gap: '1rem' }}>
               {marksList.map((m, idx) => (
-                <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '0.75rem', alignItems: 'center' }}>
+                <div key={idx} className="exam-marks-row">
                   <strong>{m.subject} (Max: {m.maxMarks})</strong>
                   <input
                     type="number"
