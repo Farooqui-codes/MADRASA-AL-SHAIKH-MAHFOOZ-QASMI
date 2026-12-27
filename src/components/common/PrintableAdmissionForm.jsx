@@ -11,11 +11,10 @@ export default function PrintableAdmissionForm({ application }) {
   return (
     <div
       id="printable-admission-sheet"
-      className="print-only-full"
+      className="print-only-full printable-sheet"
       style={{
         background: '#FFFFFF',
         color: '#101F43',
-        padding: '2rem',
         border: '2px solid #C9A34E',
         borderRadius: '12px',
         maxWidth: '860px',
@@ -25,11 +24,8 @@ export default function PrintableAdmissionForm({ application }) {
     >
       {/* Official Header with Original Madrasa Logo */}
       <div
+        className="printable-header"
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '1rem',
           borderBottom: '2px solid #101F43',
           paddingBottom: '1rem',
           marginBottom: '1.25rem'
@@ -95,10 +91,8 @@ export default function PrintableAdmissionForm({ application }) {
 
       {/* Application Summary Bar */}
       <div
+        className="printable-grid-3"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: '0.75rem',
           background: '#F8F6EF',
           border: '1px solid rgba(201, 163, 78, 0.5)',
           borderRadius: '8px',
@@ -193,11 +187,11 @@ export default function PrintableAdmissionForm({ application }) {
           accurate and true to the best of my knowledge, and I agree to abide by the rules,
           discipline, and academic guidelines of the institution.
         </p>
-        <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '0.5rem' }}>
-          <div style={{ borderTop: '1px solid #101F43', paddingTop: '0.35rem', width: '210px', textAlign: 'center' }}>
+        <div className="printable-sig-row">
+          <div className="printable-sig-box">
             Parent / Guardian Signature
           </div>
-          <div style={{ borderTop: '1px solid #101F43', paddingTop: '0.35rem', width: '210px', textAlign: 'center' }}>
+          <div className="printable-sig-box">
             Authorized Madrasa Seal & Signature
           </div>
         </div>
@@ -223,10 +217,8 @@ function SectionBlock({ title, children }) {
         {title}
       </h4>
       <div
+        className="printable-grid-2"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-          gap: '0.55rem 1.25rem',
           fontSize: '0.86rem'
         }}
       >

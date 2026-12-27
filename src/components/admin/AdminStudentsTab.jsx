@@ -228,7 +228,7 @@ export default function AdminStudentsTab({
         </div>
         <select
           className="form-control"
-          style={{ width: '190px' }}
+          style={{ flex: '1 1 170px' }}
           value={statusFilter}
           onChange={(e) => {
             setStatusFilter(e.target.value);
@@ -242,7 +242,7 @@ export default function AdminStudentsTab({
         </select>
         <select
           className="form-control"
-          style={{ width: '210px' }}
+          style={{ flex: '1 1 190px' }}
           value={programFilter}
           onChange={(e) => {
             setProgramFilter(e.target.value);

@@ -11,11 +11,10 @@ export default function PrintableReportCard({ result, student }) {
   return (
     <div
       id="printable-report-card"
-      className="print-only-full"
+      className="print-only-full printable-sheet"
       style={{
         background: '#FFFFFF',
         color: '#101F43',
-        padding: '2rem',
         border: '3px double #C9A34E',
         borderRadius: '12px',
         maxWidth: '820px',
@@ -23,14 +22,11 @@ export default function PrintableReportCard({ result, student }) {
       }}
     >
       <div
+        className="printable-header"
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
           borderBottom: '2px solid #07583D',
           paddingBottom: '1rem',
-          marginBottom: '1.25rem',
-          gap: '1rem'
+          marginBottom: '1.25rem'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
@@ -54,10 +50,8 @@ export default function PrintableReportCard({ result, student }) {
       </div>
 
       <div
+        className="printable-grid-2"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(2, 1fr)',
-          gap: '0.6rem 1.25rem',
           background: '#F8F6EF',
           padding: '0.9rem 1rem',
           borderRadius: '8px',
@@ -72,7 +66,8 @@ export default function PrintableReportCard({ result, student }) {
         <div><strong>Father's Name:</strong> {student?.fatherName || '—'}</div>
       </div>
 
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '1.25rem', fontSize: '0.9rem' }}>
+      <div className="table-wrap" style={{ marginBottom: '1.25rem', border: 'none', boxShadow: 'none' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
         <thead>
           <tr style={{ background: '#101F43', color: '#FFFFFF' }}>
             <th style={thStyle}>Subject</th>
@@ -95,12 +90,11 @@ export default function PrintableReportCard({ result, student }) {
           })}
         </tbody>
       </table>
+      </div>
 
       <div
+        className="printable-grid-4"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: '0.75rem',
           background: '#07583D',
           color: '#FFFFFF',
           padding: '0.85rem 1rem',
@@ -121,11 +115,11 @@ export default function PrintableReportCard({ result, student }) {
         </div>
       )}
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '1.5rem', fontSize: '0.84rem' }}>
-        <div style={{ borderTop: '1px solid #101F43', paddingTop: '0.35rem', width: '190px', textAlign: 'center' }}>
+      <div className="printable-sig-row" style={{ paddingTop: '1.5rem', fontSize: '0.84rem' }}>
+        <div className="printable-sig-box">
           Class Teacher Signature
         </div>
-        <div style={{ borderTop: '1px solid #101F43', paddingTop: '0.35rem', width: '190px', textAlign: 'center' }}>
+        <div className="printable-sig-box">
           Principal / Nazim-e-Talimat
         </div>
       </div>

@@ -465,14 +465,33 @@
 
 @media (max-width: 640px) {
   .hero-section {
-    padding: 7rem 0 5.5rem;
+    padding: 6.75rem 0 5.25rem;
   }
   .stats-bar-card,
   .why-grid,
   .about-pill-grid {
     grid-template-columns: 1fr;
   }
+  .stat-tile:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
   .hero-mihrab-card {
     border-radius: 140px 140px 20px 20px;
+    padding: 0.9rem;
+  }
+  .mihrab-arch-inner {
+    padding: 1.75rem 1rem 1.35rem;
+  }
+  .logo-halo .madrasa-logo-img {
+    width: clamp(150px, 46vw, 210px) !important;
+    height: clamp(150px, 46vw, 210px) !important;
+  }
+  .hero-cta-row .btn,
+  .admission-cta-banner .btn {
+    width: 100%;
+  }
+  .admission-cta-banner {
+    padding: 1.5rem;
   }
 }

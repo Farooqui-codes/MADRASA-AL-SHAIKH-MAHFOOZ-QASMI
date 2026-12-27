@@ -7,6 +7,7 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  overflow-x: clip;
 }
 
 body {
@@ -18,8 +19,15 @@ body {
   color: var(--text-primary);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
   transition: background-color 0.28s ease, color 0.28s ease;
+}
+
+#root,
+.home-wrapper {
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 h1, h2, h3, h4 {
@@ -587,12 +595,65 @@ textarea {
   gap: 1.15rem;
 }
 
+/* Printable Sheet Responsive Grids */
+.printable-sheet {
+  padding: 2rem;
+}
+
+.printable-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.printable-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem 1.25rem;
+}
+
+.printable-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.printable-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.printable-sig-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding-top: 0.75rem;
+}
+
+.printable-sig-box {
+  border-top: 1px solid #101F43;
+  padding-top: 0.35rem;
+  width: 210px;
+  text-align: center;
+}
+
+.progress-cat-row {
+  display: grid;
+  grid-template-columns: 1.5fr 90px 1.3fr;
+  gap: 0.5rem;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1024px) {
   .stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .form-grid-3 {
+  .form-grid-3,
+  .printable-grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -600,17 +661,53 @@ textarea {
 @media (max-width: 768px) {
   .form-grid,
   .form-grid-3,
-  .stat-grid {
+  .stat-grid,
+  .printable-grid-2,
+  .printable-grid-3,
+  .printable-grid-4,
+  .progress-cat-row {
     grid-template-columns: 1fr;
   }
   .section-pad {
-    padding: 3.5rem 0;
+    padding: 3.25rem 0;
   }
   .dash-content {
-    padding: 1rem;
+    padding: 0.9rem;
   }
   .dash-topbar {
-    padding: 0.75rem 1rem;
+    padding: 0.7rem 0.9rem;
+  }
+  .card {
+    padding: 1.15rem;
+  }
+  .modal-backdrop {
+    padding: 0.65rem;
+  }
+  .modal-panel {
+    padding: 1.1rem;
+    max-height: 92vh;
+  }
+  .printable-sheet {
+    padding: 1.1rem !important;
+  }
+  .printable-sig-box {
+    width: 100%;
+  }
+  .toast-stack {
+    left: 0.75rem;
+    right: 0.75rem;
+    top: 0.75rem;
+    max-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0 0.9rem;
+  }
+  .btn {
+    white-space: normal;
+    text-align: center;
   }
 }
 
@@ -634,4 +731,7 @@ textarea {
     box-shadow: none !important;
     border: none !important;
   }
+  .printable-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .printable-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .printable-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 }

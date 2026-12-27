@@ -101,10 +101,15 @@
   gap: 0.45rem;
   font-size: 0.88rem;
   color: var(--text-muted);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .dash-breadcrumb strong {
   color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dash-topbar-actions {
@@ -147,7 +152,7 @@
   position: absolute;
   right: 0;
   top: 44px;
-  width: 300px;
+  width: min(300px, calc(100vw - 1.5rem));
   z-index: 1500;
   padding: 1rem;
   box-shadow: var(--shadow-lg);
@@ -223,5 +228,20 @@
   .dash-search-box,
   .dash-profile-text {
     display: none;
+  }
+  .dash-topbar-actions {
+    gap: 0.45rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .dash-breadcrumb span,
+  .dash-breadcrumb svg {
+    display: none;
+  }
+  .dash-topbar-actions .form-control {
+    width: 145px !important;
+    font-size: 0.78rem !important;
+    padding: 0.35rem 0.5rem !important;
   }
 }

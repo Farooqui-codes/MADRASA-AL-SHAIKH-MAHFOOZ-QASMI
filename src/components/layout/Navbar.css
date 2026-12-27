@@ -232,8 +232,20 @@
 }
 
 @media (max-width: 560px) {
+  .navbar-inner {
+    min-height: 68px;
+    gap: 0.5rem;
+  }
+  .navbar-brand .madrasa-logo-img {
+    width: 42px !important;
+    height: 42px !important;
+  }
   .brand-title {
-    font-size: 0.94rem;
+    font-size: 0.88rem;
+    line-height: 1.15;
+  }
+  .brand-sub {
+    font-size: 0.65rem;
   }
   .navbar-actions .btn-gold {
     display: none;

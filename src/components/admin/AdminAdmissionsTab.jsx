@@ -135,7 +135,7 @@ export default function AdminAdmissionsTab({
         </div>
         <select
           className="form-control"
-          style={{ width: '210px' }}
+          style={{ flex: '1 1 190px' }}
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
         >

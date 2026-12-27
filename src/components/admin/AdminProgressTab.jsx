@@ -251,7 +251,7 @@ export default function AdminProgressTab({
                 </div>
                 <div style={{ display: 'grid', gap: '0.5rem' }}>
                   {form.categories.map((c, idx) => (
-                    <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1.5fr 90px 1.3fr', gap: '0.5rem' }}>
+                    <div key={idx} className="progress-cat-row">
                       <input className="form-control" value={c.label} onChange={(e) => updateCat(idx, 'label', e.target.value)} />
                       <input type="number" min={0} max={100} className="form-control" value={c.score} onChange={(e) => updateCat(idx, 'score', Number(e.target.value))} />
                       <input className="form-control" placeholder="Remarks" value={c.remarks} onChange={(e) => updateCat(idx, 'remarks', e.target.value)} />

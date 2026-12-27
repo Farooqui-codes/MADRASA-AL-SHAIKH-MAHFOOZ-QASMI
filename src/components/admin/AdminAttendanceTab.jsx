@@ -173,13 +173,13 @@ export default function AdminAttendanceTab({ students = [] }) {
             <input
               type="date"
               className="form-control"
-              style={{ width: '175px' }}
+              style={{ flex: '1 1 160px' }}
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
             />
             <select
               className="form-control"
-              style={{ width: '210px' }}
+              style={{ flex: '1 1 190px' }}
               value={programFilter}
               onChange={(e) => setProgramFilter(e.target.value)}
             >
