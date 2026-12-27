@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, FileText } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
+import FloatingActions from '../components/common/FloatingActions';
 import MadrasaLogo from '../components/common/MadrasaLogo';
 
 const TERMS_SECTIONS = [
@@ -96,6 +97,7 @@ export default function TermsPage() {
       </main>
 
       <Footer />
+      <FloatingActions />
     </div>
   );
 }

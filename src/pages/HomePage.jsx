@@ -25,6 +25,7 @@ import {
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import FirebaseSetupBanner from '../components/common/FirebaseSetupBanner';
+import FloatingActions from '../components/common/FloatingActions';
 import MadrasaLogo from '../components/common/MadrasaLogo';
 import {
   AnimatedCounter,
@@ -781,6 +782,7 @@ export default function HomePage() {
       </section>
 
       <Footer siteContent={effectiveContent} />
+      <FloatingActions whatsappNumber={effectiveContent.contact?.whatsapp} />
 
       <AnimatePresence>
         {lightboxItem && (
