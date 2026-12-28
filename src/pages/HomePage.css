@@ -135,23 +135,18 @@
   color: #CEDAD4;
 }
 
-/* Architectural Arch Frame for Original Madrasa Seal */
-.hero-arch-frame {
-  border: 1px solid rgba(182, 154, 98, 0.55);
-  border-radius: 200px 200px 10px 10px;
-  padding: 0.75rem;
-  background: rgba(7, 26, 22, 0.45);
-}
-
-.hero-arch-inner {
-  border: 1px solid rgba(182, 154, 98, 0.32);
-  border-radius: 192px 192px 6px 6px;
-  padding: 2.35rem 1.4rem 1.65rem;
+/* Clean Floating Institutional Seal (No Outer Border Lines) */
+.hero-crest-clean {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 1.1rem;
+  gap: 1.15rem;
+  padding: 0.75rem 0;
+}
+
+.hero-crest-clean .madrasa-logo-img {
+  filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.44));
 }
 
 .crest-caption {
@@ -619,17 +614,9 @@
     border-bottom: none;
     padding-bottom: 0.2rem;
   }
-  .hero-arch-frame {
-    border-radius: 140px 140px 8px 8px;
-    padding: 0.5rem;
-  }
-  .hero-arch-inner {
-    border-radius: 134px 134px 6px 6px;
-    padding: 1.5rem 1rem 1.25rem;
-  }
-  .hero-arch-inner .madrasa-logo-img {
-    width: clamp(148px, 44vw, 195px) !important;
-    height: clamp(148px, 44vw, 195px) !important;
+  .hero-crest-clean .madrasa-logo-img {
+    width: clamp(165px, 48vw, 220px) !important;
+    height: clamp(165px, 48vw, 220px) !important;
   }
   .hero-cta-row .btn {
     width: 100%;

@@ -227,17 +227,15 @@ export default function HomePage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="hero-arch-frame">
-              <div className="hero-arch-inner">
-                <MadrasaLogo size={215} />
-                <div className="crest-caption">
-                  <span className="arabic-text" style={{ color: '#D1B985', fontSize: '1.3rem' }}>
-                    مَدْرَسَةُ الشَّيْخ مَحْفُوْظ الْقَاسِمِي
-                  </span>
-                  <span style={{ color: '#CEDAD4', fontSize: '0.75rem', letterSpacing: '0.12em' }}>
-                    OFFICIAL INSTITUTIONAL SEAL
-                  </span>
-                </div>
+            <div className="hero-crest-clean">
+              <MadrasaLogo size={245} />
+              <div className="crest-caption">
+                <span className="arabic-text" style={{ color: '#D1B985', fontSize: '1.35rem' }}>
+                  مَدْرَسَةُ الشَّيْخ مَحْفُوْظ الْقَاسِمِي
+                </span>
+                <span style={{ color: '#CEDAD4', fontSize: '0.75rem', letterSpacing: '0.12em' }}>
+                  OFFICIAL INSTITUTIONAL SEAL
+                </span>
               </div>
             </div>
           </motion.div>
