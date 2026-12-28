@@ -18,8 +18,8 @@ export function LoadingScreen({
         alignItems: 'center',
         justifyContent: 'center',
         gap: '1.35rem',
-        backgroundColor: '#081228',
-        color: '#F8F6EF',
+        backgroundColor: '#0B2923',
+        color: '#F7F5EF',
         padding: '2rem',
         textAlign: 'center',
         position: 'fixed',
@@ -45,10 +45,10 @@ export function LoadingScreen({
             position: 'absolute',
             inset: 0,
             borderRadius: '50%',
-            border: '3px solid rgba(201, 163, 78, 0.18)',
-            borderTopColor: '#E5CA84',
-            borderRightColor: '#C9A34E',
-            boxShadow: '0 0 26px rgba(201, 163, 78, 0.22)'
+            border: '2.5px solid rgba(182, 154, 98, 0.2)',
+            borderTopColor: '#D1B985',
+            borderRightColor: '#B69A62',
+            boxShadow: '0 0 22px rgba(182, 154, 98, 0.18)'
           }}
         />
 

@@ -88,27 +88,27 @@ export const PROGRESS_CURRICULUM_DEFAULTS = [
 
 export const WHY_CHOOSE_ITEMS = [
   {
-    title: 'Authentic Quranic & Islamic Scholarship',
+    title: 'Quality Islamic Education',
     description:
-      'Structured Tajweed, Hifz, and classical Islamic curricula taught by qualified, dedicated Asatizah with personal attention.',
+      'Authentic Quranic recitation, Tajweed, Hifz, and classical Islamic studies taught with clarity and care.',
     arabicLabel: 'العلم النافع'
   },
   {
-    title: 'Tarbiyah & Character Formation',
+    title: 'Dedicated Teaching',
     description:
-      'Daily emphasis on Sunnah manners, honesty, humility, cleanliness, and respect for parents, teachers, and elders.',
+      'Consistent mentorship and personal supervision from committed Asatizah attentive to each student’s growth.',
+    arabicLabel: 'التعليم والإشراف'
+  },
+  {
+    title: 'Moral and Spiritual Development',
+    description:
+      'Daily emphasis on Adab, Sunnah manners, sincerity, humility, and respect for parents and teachers.',
     arabicLabel: 'التربية والأخلاق'
   },
   {
-    title: 'Disciplined Academic Environment',
+    title: 'Disciplined Learning Environment',
     description:
-      'Organized daily schedules, transparent attendance tracking, and periodic evaluations ensure steady student development.',
+      'Calm, structured daily schedules, attendance tracking, and transparent communication through the Parent Portal.',
     arabicLabel: 'النظام والانضباط'
-  },
-  {
-    title: 'Parent-Connected Progress Tracking',
-    description:
-      'Dedicated Parent Portal with verified student IDs, attendance logs, report cards, and curated revision videos.',
-    arabicLabel: 'التواصل المستمر'
   }
 ];

@@ -12,9 +12,9 @@ export default function Footer({ siteContent = DEFAULT_SITE_CONTENT }) {
     <footer
       className="islamic-pattern-dark"
       style={{
-        backgroundColor: '#09142E',
-        color: '#E2E8F0',
-        borderTop: '3px solid #C9A34E',
+        backgroundColor: '#0B2923',
+        color: '#DDE5E1',
+        borderTop: '2px solid #B69A62',
         paddingTop: '4rem',
         paddingBottom: '1.75rem'
       }}
@@ -44,7 +44,7 @@ export default function Footer({ siteContent = DEFAULT_SITE_CONTENT }) {
                 >
                   Madrasa Al Shaikh Mahfooz Qasmi
                 </h3>
-                <span style={{ color: '#C9A34E', fontSize: '0.8rem', fontWeight: 600 }}>
+                <span style={{ color: '#D1B985', fontSize: '0.8rem', fontWeight: 600 }}>
                   Malegaon, Maharashtra, India • Est. 2026
                 </span>
               </div>

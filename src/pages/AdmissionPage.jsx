@@ -239,7 +239,7 @@ export default function AdmissionPage() {
               justifyContent: 'space-between',
               flexWrap: 'wrap',
               gap: '1rem',
-              background: 'linear-gradient(135deg, #101F43 0%, #09142E 100%)',
+              background: 'linear-gradient(135deg, #0B2923 0%, #123D32 100%)',
               color: '#FFFFFF'
             }}
           >

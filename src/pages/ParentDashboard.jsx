@@ -284,7 +284,7 @@ export default function ParentDashboard() {
                 justifyContent: 'space-between',
                 flexWrap: 'wrap',
                 gap: '1.25rem',
-                background: 'linear-gradient(135deg, #101F43 0%, #07583D 100%)',
+                background: 'linear-gradient(135deg, #0B2923 0%, #123D32 100%)',
                 color: '#FFFFFF'
               }}
             >

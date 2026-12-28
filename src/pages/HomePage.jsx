@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
-  CheckCircle2,
   MapPin,
   Phone,
   Mail,
@@ -15,23 +14,15 @@ import {
   Image as ImageIcon,
   PlayCircle,
   X,
-  FilePlus2,
-  ShieldCheck,
-  Compass,
-  GraduationCap,
-  FlaskConical,
   BookOpen
 } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
-import FirebaseSetupBanner from '../components/common/FirebaseSetupBanner';
 import FloatingActions from '../components/common/FloatingActions';
 import MadrasaLogo from '../components/common/MadrasaLogo';
 import {
   AnimatedCounter,
-  RevealSection,
-  StaggerContainer,
-  StaggerItem
+  RevealSection
 } from '../components/common/MotionPrimitives';
 import { useToast } from '../contexts/ToastContext';
 import { useDemo } from '../contexts/DemoContext';
@@ -52,8 +43,12 @@ import {
 import { formatDate } from '../utils/formatters';
 import { validatePhone, validateEmail } from '../utils/validators';
 import campusPhoto from '../assets/gallery-campus.jpg';
+import quranHallPhoto from '../assets/gallery-quran-hall.jpg';
+import libraryPhoto from '../assets/gallery-library.jpg';
 import studyPhoto from '../assets/gallery-study.jpg';
 import './HomePage.css';
+
+const PROGRAM_PHOTOS = [quranHallPhoto, studyPhoto, libraryPhoto, campusPhoto];
 
 export default function HomePage() {
   const { demoStore, demoStats, demoEnabled } = useDemo();
@@ -65,6 +60,7 @@ export default function HomePage() {
   const [galleryFilter, setGalleryFilter] = useState('all');
   const [lightboxItem, setLightboxItem] = useState(null);
   const [loadingSections, setLoadingSections] = useState(true);
+  const [showFullHistory, setShowFullHistory] = useState(false);
 
   const [contactForm, setContactForm] = useState({
     name: '',
@@ -157,91 +153,89 @@ export default function HomePage() {
       )}`
     : null;
 
+  const missionPillars = [
+    {
+      num: '01',
+      title: 'Islamic Education',
+      text: effectiveContent.about.vision
+    },
+    {
+      num: '02',
+      title: 'Quranic Learning',
+      text: effectiveContent.about.methodology
+    },
+    {
+      num: '03',
+      title: 'Character Development',
+      text: effectiveContent.about.values
+    },
+    {
+      num: '04',
+      title: 'Knowledge and Discipline',
+      text: effectiveContent.about.philosophy
+    }
+  ];
+
   return (
     <div className="home-wrapper">
-      <FirebaseSetupBanner />
       <Navbar transparentOverHero />
 
-      {/* B. HERO SECTION — Architectural Campus Backdrop & Original Crest */}
+      {/* =====================================================================
+          SECTION 01 — HERO SECTION (Deep Emerald + Animated 8-Point Geometry)
+          ===================================================================== */}
       <section id="hero" className="hero-section">
-        <div
-          className="hero-bg-photo"
-          style={{ backgroundImage: `url(${campusPhoto})` }}
-          aria-hidden="true"
-        />
+        <div className="hero-geo-layer" aria-hidden="true" />
         <div className="hero-bg-scrim" aria-hidden="true" />
 
         <div className="container hero-grid">
           <motion.div
-            className="hero-content"
-            initial="hidden"
-            animate="visible"
-            variants={{
-              hidden: {},
-              visible: { transition: { staggerChildren: 0.09 } }
-            }}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           >
-            <motion.div className="hero-bismillah arabic-text" variants={heroItemVariants}>
+            <div className="hero-bismillah arabic-text">
               {effectiveContent.hero.arabicBismillah}
-            </motion.div>
+            </div>
+            <div className="hero-inst-label">
+              ISLAMIC EDUCATIONAL INSTITUTION • MALEGAON, MAHARASHTRA
+            </div>
+            <h1 className="hero-title">{effectiveContent.institutionName}</h1>
+            <p className="hero-tagline">“{effectiveContent.hero.tagline}”</p>
+            <p className="hero-subtitle">{effectiveContent.hero.subtitle}</p>
 
-            <motion.div className="hero-location-line" variants={heroItemVariants}>
-              Malegaon, Maharashtra, India • Est. 2026 (1448 AH)
-            </motion.div>
-
-            <motion.h1 className="hero-title" variants={heroItemVariants}>
-              {effectiveContent.institutionName}
-            </motion.h1>
-
-            <motion.p className="hero-tagline" variants={heroItemVariants}>
-              “{effectiveContent.hero.tagline}”
-            </motion.p>
-
-            <motion.p className="hero-subtitle" variants={heroItemVariants}>
-              {effectiveContent.hero.subtitle}
-            </motion.p>
-
-            <motion.div className="hero-cta-row" variants={heroItemVariants}>
-              <Link to="/admission" className="btn btn-gold">
-                <FilePlus2 size={18} />
-                {effectiveContent.hero.primaryCta}
-              </Link>
-              <a href="#about" className="btn hero-outline-btn">
-                {effectiveContent.hero.secondaryCta}
-                <ArrowRight size={17} />
+            <div className="hero-cta-row">
+              <a href="#about" className="btn btn-gold">
+                Explore Our Institution <ArrowRight size={16} />
               </a>
-            </motion.div>
+              <a href="#contact" className="btn hero-outline-btn">
+                Contact Us
+              </a>
+              <Link to="/admission" className="hero-text-link">
+                Online Admission Form →
+              </Link>
+            </div>
 
-            <motion.div className="hero-trust-strip" variants={heroItemVariants}>
-              <span>
-                <ShieldCheck size={16} color="#C9A34E" /> Authentic Deeni Curriculum
-              </span>
-              <span>
-                <Compass size={16} color="#C9A34E" /> Disciplined Tarbiyah
-              </span>
-              <span>
-                <GraduationCap size={16} color="#C9A34E" /> Parent Progress Portal
-              </span>
-            </motion.div>
+            <div className="hero-meta-strip">
+              <span>Malegaon, Maharashtra, India</span>
+              <span>Established 2026 (1448 AH)</span>
+              <span>Dedicated Parent & Student Portal</span>
+            </div>
           </motion.div>
 
           <motion.div
-            className="hero-visual"
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.75, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="hero-crest-frame">
-              <div className="hero-crest-inner">
-                <div className="logo-halo">
-                  <MadrasaLogo size={220} />
-                </div>
+            <div className="hero-arch-frame">
+              <div className="hero-arch-inner">
+                <MadrasaLogo size={215} />
                 <div className="crest-caption">
-                  <span className="arabic-text" style={{ color: '#E5CA84', fontSize: '1.35rem' }}>
+                  <span className="arabic-text" style={{ color: '#D1B985', fontSize: '1.3rem' }}>
                     مَدْرَسَةُ الشَّيْخ مَحْفُوْظ الْقَاسِمِي
                   </span>
-                  <span style={{ color: '#CBD5E1', fontSize: '0.78rem', letterSpacing: '0.1em' }}>
-                    OFFICIAL INSTITUTIONAL SEAL • MALEGAON
+                  <span style={{ color: '#CEDAD4', fontSize: '0.75rem', letterSpacing: '0.12em' }}>
+                    OFFICIAL INSTITUTIONAL SEAL
                   </span>
                 </div>
               </div>
@@ -250,262 +244,266 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* C. INSTITUTIONAL STATISTICS LEDGER */}
-      <section className="stats-band">
+      {/* Institutional Ledger Strip (Live/Demo Database Counts) */}
+      <section className="stats-ledger-band" aria-label="Institutional Summary">
         <div className="container">
-          <RevealSection>
-            <div className="stats-bar-card">
-              <StatTile value={effectiveStats.enrolledStudents} label="Currently Enrolled Students" />
-              <StatTile value={effectiveStats.farighStudents} label="Completed Studies (Farigh)" />
-              <StatTile value={effectiveStats.totalTeachers} label="Teachers (Asatizah)" />
-              <StatTile
-                value={effectiveStats.totalPrograms || effectivePrograms.length}
-                label="Educational Programs"
-              />
-            </div>
-          </RevealSection>
-          <p className="stats-live-note">
-            {usingDemoFallback ? (
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                <FlaskConical size={13} color="#C9A34E" /> Demo Institutional Overview • Malegaon
-                Campus (2026)
-              </span>
-            ) : (
-              'Live Institutional Counters — Synchronized with Madrasa Database'
-            )}
-          </p>
+          <div className="stats-ledger-grid">
+            <StatTile value={effectiveStats.enrolledStudents} label="Currently Enrolled Students" />
+            <StatTile value={effectiveStats.farighStudents} label="Completed Studies (Farigh)" />
+            <StatTile value={effectiveStats.totalTeachers} label="Dedicated Asatizah" />
+            <StatTile
+              value={effectiveStats.totalPrograms || effectivePrograms.length}
+              label="Educational Programs"
+            />
+          </div>
         </div>
       </section>
 
-      {/* D. ABOUT THE MADRASA — Archival Chronicle Layout */}
+      {/* =====================================================================
+          SECTION 02 — ABOUT THE MADRASA (Two-Column Editorial Layout)
+          ===================================================================== */}
       <section id="about" className="section-pad islamic-pattern-bg">
         <div className="container">
-          <RevealSection className="section-header">
-            <div className="section-kicker">About the Institution</div>
-            <h2 className="section-title">Preserving Sacred Knowledge & Noble Character</h2>
-            <div className="gold-divider" />
-            <p className="section-subtitle">{effectiveContent.about.intro}</p>
-          </RevealSection>
-
-          <div className="about-grid">
+          <div className="about-editorial-grid">
             <RevealSection>
-              <div className="card card-gold">
-                <div className="about-photo-frame">
+              <div className="about-image-composition">
+                <div className="about-image-wrap">
                   <img
                     src={campusPhoto}
-                    alt="Madrasa Al Shaikh Mahfooz Qasmi Architectural Courtyard"
+                    alt="Madrasa Al-Shaikh Mahfooz Qasmi Courtyard and Archways"
                     loading="lazy"
                   />
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
-                  <MadrasaLogo size={68} />
+                <div className="about-image-caption">
+                  <MadrasaLogo size={54} />
                   <div style={{ minWidth: 0 }}>
-                    <h3 style={{ marginBottom: '0.15rem', fontSize: '1.4rem' }}>
+                    <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.18rem', fontWeight: 600 }}>
                       {effectiveContent.institutionName}
-                    </h3>
-                    <span className="badge badge-gold">Malegaon, Maharashtra • Est. 2026</span>
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      Malegaon, Maharashtra • Founded 2026 (1448 AH)
+                    </div>
                   </div>
                 </div>
-                <h4 style={{ fontSize: '1.15rem', color: 'var(--emerald)' }}>Institutional History</h4>
-                <p style={{ color: 'var(--text-secondary)', marginBottom: 0 }}>
-                  {effectiveContent.about.history}
-                </p>
               </div>
             </RevealSection>
 
             <RevealSection delay={0.08}>
-              <div className="mandate-list">
-                <div className="mandate-row">
-                  <h4>Our Vision</h4>
-                  <p>{effectiveContent.about.vision}</p>
-                </div>
-                <div className="mandate-row">
-                  <h4>Our Mission</h4>
-                  <p>{effectiveContent.about.mission}</p>
-                </div>
-                <div className="mandate-row">
-                  <h4>Educational Philosophy</h4>
-                  <p>{effectiveContent.about.philosophy}</p>
-                </div>
-                <div className="mandate-row">
-                  <h4>Core Islamic Values</h4>
-                  <p>{effectiveContent.about.values}</p>
-                </div>
-                <div className="mandate-row">
-                  <h4>Teaching Methodology</h4>
-                  <p>{effectiveContent.about.methodology}</p>
-                </div>
+              <div className="section-kicker">About the Madrasa</div>
+              <h2 className="section-title" style={{ textAlign: 'left' }}>
+                Preserving Sacred Knowledge &amp; Noble Character
+              </h2>
+              <div className="gold-divider" style={{ margin: '0.9rem 0 1.25rem' }} />
+              <p style={{ color: 'var(--text-secondary)', fontSize: '1rem' }}>
+                {effectiveContent.about.intro}
+              </p>
+
+              {showFullHistory && (
+                <motion.p
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  style={{ color: 'var(--text-secondary)', fontSize: '0.96rem' }}
+                >
+                  {effectiveContent.about.history}
+                </motion.p>
+              )}
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.25rem', alignItems: 'center', marginTop: '1.25rem' }}>
+                <button
+                  type="button"
+                  className="about-read-more-btn"
+                  onClick={() => setShowFullHistory((p) => !p)}
+                >
+                  {showFullHistory ? 'Show Less' : 'Read More About Our History'}
+                  <ArrowRight size={15} />
+                </button>
+                <Link to="/admission" className="btn btn-primary btn-sm">
+                  Apply for Admission
+                </Link>
               </div>
             </RevealSection>
           </div>
         </div>
       </section>
 
-      {/* E. EDUCATIONAL PROGRAMS */}
-      <section
-        id="programs"
-        className="section-pad emerald-section-band islamic-pattern-dark"
-        style={{
-          borderTop: '2px solid rgba(201,163,78,0.45)',
-          borderBottom: '2px solid rgba(201,163,78,0.45)'
-        }}
-      >
+      {/* =====================================================================
+          SECTION 03 — OUR EDUCATIONAL MISSION
+          ===================================================================== */}
+      <section id="mission" className="section-pad mission-band">
         <div className="container">
           <RevealSection className="section-header">
-            <div className="section-kicker" style={{ color: '#E5CA84' }}>
-              Academic & Deeni Prospectus
-            </div>
-            <h2 className="section-title" style={{ color: '#FFFFFF' }}>
-              Educational Programs
-            </h2>
+            <div className="section-kicker">Educational Philosophy</div>
+            <h2 className="section-title">Our Educational Mission</h2>
             <div className="gold-divider" />
-            <p className="section-subtitle" style={{ color: '#CBD5E1' }}>
-              Structured courses guiding students from foundational Nazira Quran to Hifz-ul-Quran
-              and classical Islamic scholarship.
+            <p className="section-subtitle">
+              Balancing authentic Quranic scholarship with moral refinement, academic clarity, and
+              daily discipline.
+            </p>
+          </RevealSection>
+
+          <div className="mission-grid">
+            {missionPillars.map((m, idx) => (
+              <RevealSection key={m.title} delay={idx * 0.06} className="mission-col">
+                <span className="mission-num">{m.num}</span>
+                <h3 style={{ fontSize: '1.35rem', marginBottom: '0.5rem' }}>{m.title}</h3>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: 0 }}>
+                  {m.text}
+                </p>
+              </RevealSection>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 04 — EDUCATIONAL PROGRAMS
+          ===================================================================== */}
+      <section id="programs" className="section-pad islamic-pattern-bg">
+        <div className="container">
+          <RevealSection className="section-header">
+            <div className="section-kicker">Academic Prospectus</div>
+            <h2 className="section-title">Educational Programs</h2>
+            <div className="gold-divider" />
+            <p className="section-subtitle">
+              Structured Islamic and Quranic study tracks maintained by the Madrasa administration.
             </p>
           </RevealSection>
 
           {loadingSections && !usingDemoFallback ? (
             <div className="programs-grid">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="card skeleton" style={{ height: '240px' }} />
+              {[1, 2].map((i) => (
+                <div key={i} className="card skeleton" style={{ height: '300px' }} />
               ))}
             </div>
           ) : effectivePrograms.length === 0 ? (
             <div className="card card-gold" style={{ textAlign: 'center', padding: '2.5rem' }}>
-              <BookOpen size={36} color="#C9A34E" style={{ margin: '0 auto 0.75rem' }} />
-              <h3>Programs Are Managed via Admin Dashboard</h3>
-              <p style={{ color: 'var(--text-secondary)', maxWidth: '560px', margin: '0 auto 1.25rem' }}>
-                Add courses in the Admin Dashboard and they will appear here automatically.
+              <BookOpen size={32} color="#B69A62" style={{ margin: '0 auto 0.75rem' }} />
+              <h3>Academic Prospectus Updated via Administration</h3>
+              <p style={{ color: 'var(--text-secondary)', maxWidth: '540px', margin: '0 auto 1.25rem' }}>
+                Verified programs added by the Madrasa administration will appear here. Prospective
+                parents may still apply online below.
               </p>
-              <Link to="/admission" className="btn btn-primary">
-                Proceed to Online Admission Form
+              <Link to="/admission" className="btn btn-primary btn-sm">
+                Open Online Admission Form
               </Link>
             </div>
           ) : (
-            <StaggerContainer className="programs-grid">
-              {effectivePrograms.map((prog) => (
-                <StaggerItem key={prog.id} className="program-dark-card">
-                  <div className="program-card-top">
-                    <span className="badge badge-gold" style={{ color: '#E5CA84' }}>
-                      {prog.category || 'Program'}
-                    </span>
-                    {prog.duration && (
-                      <span style={{ fontSize: '0.8rem', color: '#CBD5E1', fontWeight: 600 }}>
-                        Duration: {prog.duration}
-                      </span>
-                    )}
+            <div className="programs-grid">
+              {effectivePrograms.map((prog, idx) => (
+                <RevealSection key={prog.id} delay={idx * 0.05} className="program-editorial-card">
+                  <div className="program-thumb">
+                    <img
+                      src={PROGRAM_PHOTOS[idx % PROGRAM_PHOTOS.length]}
+                      alt={prog.title}
+                      loading="lazy"
+                    />
                   </div>
-                  {prog.arabicTitle && (
-                    <div
-                      className="arabic-text"
-                      style={{ color: '#E5CA84', fontSize: '1.25rem', marginTop: '0.65rem' }}
-                    >
-                      {prog.arabicTitle}
+                  <div className="program-body">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.4rem' }}>
+                      <span className="badge badge-gold">{prog.category || 'Program'}</span>
+                      {prog.duration && (
+                        <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                          {prog.duration}
+                        </span>
+                      )}
                     </div>
-                  )}
-                  <h3 style={{ fontSize: '1.48rem', marginTop: '0.2rem', color: '#FFFFFF' }}>
-                    {prog.title}
-                  </h3>
-                  <p style={{ color: '#CBD5E1', fontSize: '0.92rem' }}>{prog.description}</p>
-                  {prog.eligibility && (
-                    <p style={{ fontSize: '0.82rem', color: '#E5CA84', marginBottom: '0.9rem' }}>
-                      <strong>Eligibility:</strong> {prog.eligibility}
+                    {prog.arabicTitle && (
+                      <div className="arabic-text" style={{ color: 'var(--emerald)', fontSize: '1.15rem', marginBottom: '0.2rem' }}>
+                        {prog.arabicTitle}
+                      </div>
+                    )}
+                    <h3 style={{ fontSize: '1.48rem', marginBottom: '0.45rem' }}>{prog.title}</h3>
+                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem' }}>
+                      {prog.description}
                     </p>
-                  )}
-                  {Array.isArray(prog.curriculumHighlights) && prog.curriculumHighlights.length > 0 && (
-                    <ul className="program-highlights" style={{ color: '#E2E8F0' }}>
-                      {prog.curriculumHighlights.slice(0, 4).map((h, i) => (
-                        <li key={i}>
-                          <CheckCircle2 size={14} color="#E5CA84" /> <span>{h}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <div style={{ marginTop: 'auto', paddingTop: '1.15rem' }}>
+                    {prog.eligibility && (
+                      <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '0.4rem' }}>
+                        <strong>Eligibility:</strong> {prog.eligibility}
+                      </p>
+                    )}
                     <Link
                       to={`/admission?program=${encodeURIComponent(prog.title)}`}
-                      className="btn btn-gold btn-sm"
-                      style={{ width: '100%' }}
+                      className="program-learn-link"
                     >
-                      Apply for {prog.title}
+                      Learn More &amp; Apply <ArrowRight size={15} />
                     </Link>
                   </div>
-                </StaggerItem>
+                </RevealSection>
               ))}
-            </StaggerContainer>
+            </div>
           )}
         </div>
       </section>
 
-      {/* F. WHY CHOOSE OUR MADRASA — Numbered Editorial Pillars */}
-      <section id="admissions-info" className="section-pad islamic-pattern-bg">
+      {/* =====================================================================
+          SECTION 05 — WHY CHOOSE OUR MADRASA (Asymmetrical Deep Emerald Band)
+          ===================================================================== */}
+      <section
+        id="admissions-info"
+        className="section-pad emerald-section-band islamic-pattern-dark"
+        style={{
+          borderTop: '1px solid rgba(182, 154, 98, 0.4)',
+          borderBottom: '1px solid rgba(182, 154, 98, 0.4)'
+        }}
+      >
         <div className="container">
-          <RevealSection className="section-header">
-            <div className="section-kicker">Tarbiyah & Excellence</div>
-            <h2 className="section-title">Why Choose Our Madrasa?</h2>
-            <div className="gold-divider" />
-          </RevealSection>
-
-          <StaggerContainer className="why-grid">
-            {WHY_CHOOSE_ITEMS.map((item, idx) => (
-              <StaggerItem key={item.title} className="card card-gold card-hover pillar-card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '0.55rem' }}>
-                  <span className="pillar-index">0{idx + 1}</span>
-                  <span className="arabic-text" style={{ color: 'var(--emerald)', fontSize: '1.18rem' }}>
-                    {item.arabicLabel}
-                  </span>
-                </div>
-                <h3 style={{ fontSize: '1.28rem' }}>{item.title}</h3>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.91rem', marginBottom: 0 }}>
-                  {item.description}
-                </p>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-
-          <RevealSection>
-            <div className="admission-cta-banner">
-              <div
-                className="hero-bg-photo"
-                style={{ backgroundImage: `url(${studyPhoto})`, opacity: 0.16 }}
-                aria-hidden="true"
-              />
-              <div style={{ position: 'relative', zIndex: 2, minWidth: 0, flex: '1 1 320px' }}>
-                <span className="badge badge-gold" style={{ color: '#E5CA84', marginBottom: '0.6rem' }}>
-                  Admissions Open • Academic Year 2026
-                </span>
-                <h3 style={{ color: '#FFFFFF', fontSize: 'clamp(1.45rem, 2.8vw, 1.95rem)', marginBottom: '0.4rem' }}>
-                  Begin Your Child’s Journey in Sacred & Academic Learning
-                </h3>
-                <p style={{ color: '#CBD5E1', marginBottom: 0, maxWidth: '640px' }}>
-                  Complete the online admission form, securely upload documents, preview your entry,
-                  and download or print the official application with your unique Application ID.
-                </p>
+          <div className="trust-asym-grid">
+            <RevealSection>
+              <div className="section-kicker" style={{ color: '#D1B985' }}>
+                Institutional Trust
               </div>
-              <div style={{ position: 'relative', zIndex: 2, display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <h2 className="section-title" style={{ color: '#FFFFFF', textAlign: 'left' }}>
+                Why Choose Madrasa Al-Shaikh Mahfooz Qasmi?
+              </h2>
+              <div className="gold-divider" style={{ margin: '0.9rem 0 1.25rem' }} />
+              <p style={{ color: '#DDE5E1', fontSize: '0.98rem', marginBottom: '1.75rem' }}>
+                Our institution prioritizes authentic scholarship, consistent supervision, moral
+                tarbiyah, and transparent communication with parents.
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
                 <Link to="/admission" className="btn btn-gold">
-                  <FilePlus2 size={18} /> Apply Online Now
+                  Apply for Admission
                 </Link>
                 <Link to="/parent/login" className="btn hero-outline-btn">
                   Parent Portal
                 </Link>
               </div>
-            </div>
-          </RevealSection>
+            </RevealSection>
+
+            <RevealSection delay={0.08}>
+              <div className="trust-item-list">
+                {WHY_CHOOSE_ITEMS.map((item, idx) => (
+                  <div key={item.title} className="trust-item-row">
+                    <span className="trust-item-num">0{idx + 1}</span>
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.5rem' }}>
+                        <h3 style={{ color: '#FFFFFF', fontSize: '1.3rem', marginBottom: '0.25rem' }}>
+                          {item.title}
+                        </h3>
+                        <span className="arabic-text" style={{ color: '#D1B985', fontSize: '1.05rem' }}>
+                          {item.arabicLabel}
+                        </span>
+                      </div>
+                      <p style={{ color: '#CEDAD4', fontSize: '0.91rem', marginBottom: 0 }}>
+                        {item.description}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </RevealSection>
+          </div>
         </div>
       </section>
 
-      {/* G. CAMPUS & ACADEMIC GALLERY */}
-      <section
-        id="gallery"
-        className="section-pad"
-        style={{ background: 'var(--bg-subtle)', borderTop: '1px solid var(--border-gold)' }}
-      >
+      {/* =====================================================================
+          SECTION 06 — GALLERY / CAMPUS LIFE
+          ===================================================================== */}
+      <section id="gallery" className="section-pad gallery-band">
         <div className="container">
           <RevealSection className="section-header">
-            <div className="section-kicker">Campus & Classrooms</div>
-            <h2 className="section-title">Photo & Video Gallery</h2>
+            <div className="section-kicker">Campus Life</div>
+            <h2 className="section-title">Gallery &amp; Academic Atmosphere</h2>
             <div className="gold-divider" />
           </RevealSection>
 
@@ -514,99 +512,95 @@ export default function HomePage() {
               <button
                 key={f}
                 type="button"
-                className={`btn btn-sm ${galleryFilter === f ? 'btn-navy' : 'btn-outline'}`}
+                className={`btn btn-sm ${galleryFilter === f ? 'btn-primary' : 'btn-outline'}`}
                 onClick={() => setGalleryFilter(f)}
               >
-                {f === 'all' ? 'All Media' : f === 'photo' ? 'Photos' : 'Videos'}
+                {f === 'all' ? 'All Media' : f === 'photo' ? 'Photographs' : 'Videos'}
               </button>
             ))}
           </div>
 
           {filteredGallery.length === 0 ? (
             <div className="card card-gold" style={{ textAlign: 'center', padding: '2.5rem' }}>
-              <ImageIcon size={34} color="#C9A34E" style={{ margin: '0 auto 0.6rem' }} />
-              <h4>Gallery Media Managed by Administration</h4>
+              <ImageIcon size={32} color="#B69A62" style={{ margin: '0 auto 0.6rem' }} />
+              <h4>Campus Photographs Managed by Administration</h4>
               <p style={{ color: 'var(--text-muted)', marginBottom: 0 }}>
-                Photos and educational event videos uploaded in the Admin Dashboard will appear here.
+                Verified institutional photos and videos uploaded in the Admin Dashboard appear here.
               </p>
             </div>
           ) : (
-            <StaggerContainer className="gallery-grid">
-              {filteredGallery.map((item) => (
-                <StaggerItem
+            <div className="gallery-grid">
+              {filteredGallery.map((item, idx) => (
+                <RevealSection
                   key={item.id}
-                  className="gallery-card card-gold"
-                  onClick={() => setLightboxItem(item)}
+                  delay={idx * 0.04}
+                  className="gallery-card"
                 >
-                  <div className="gallery-thumb">
-                    <img
-                      src={
-                        item.type === 'video'
-                          ? item.thumbnailUrl || '/images/madrasa-logo.png'
-                          : item.url
-                      }
-                      alt={item.title}
-                      loading="lazy"
-                    />
-                    <div className="gallery-overlay">
-                      <span className="badge badge-gold" style={{ color: '#E5CA84' }}>
-                        {item.type === 'video' ? 'Watch Video' : 'View Photo'}
-                      </span>
+                  <div
+                    onClick={() => setLightboxItem(item)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => e.key === 'Enter' && setLightboxItem(item)}
+                    aria-label={`View ${item.title}`}
+                  >
+                    <div className="gallery-thumb">
+                      <img
+                        src={
+                          item.type === 'video'
+                            ? item.thumbnailUrl || '/images/madrasa-logo.png'
+                            : item.url
+                        }
+                        alt={item.title}
+                        loading="lazy"
+                      />
+                      {item.type === 'video' && (
+                        <div className="gallery-play-badge">
+                          <PlayCircle size={42} color="#FFFFFF" />
+                        </div>
+                      )}
                     </div>
-                    {item.type === 'video' && (
-                      <div className="gallery-play-badge">
-                        <PlayCircle size={42} color="#FFFFFF" />
-                      </div>
-                    )}
+                    <div className="gallery-meta">
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--gold-dark)' }}>
+                        {item.category || item.type}
+                      </span>
+                      <h4 style={{ margin: '0.2rem 0 0.15rem', fontSize: '1.16rem' }}>{item.title}</h4>
+                      {item.caption && (
+                        <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                          {item.caption}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <div className="gallery-meta">
-                    <span className="badge badge-gold">{item.category || item.type}</span>
-                    <h4 style={{ margin: '0.35rem 0 0.15rem', fontSize: '1.12rem' }}>{item.title}</h4>
-                    {item.caption && (
-                      <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-                        {item.caption}
-                      </p>
-                    )}
-                  </div>
-                </StaggerItem>
+                </RevealSection>
               ))}
-            </StaggerContainer>
+            </div>
           )}
         </div>
       </section>
 
-      {/* H. LATEST ANNOUNCEMENTS */}
-      <section
-        id="announcements"
-        className="section-pad navy-section-band islamic-pattern-dark"
-        style={{
-          borderTop: '2px solid rgba(201,163,78,0.45)',
-          borderBottom: '2px solid rgba(201,163,78,0.45)'
-        }}
-      >
+      {/* =====================================================================
+          SECTION 07 — NEWS, EVENTS & UPDATES
+          ===================================================================== */}
+      <section id="announcements" className="section-pad islamic-pattern-bg">
         <div className="container">
           <RevealSection className="section-header">
-            <div className="section-kicker" style={{ color: '#E5CA84' }}>
-              Circulars & Events
-            </div>
-            <h2 className="section-title" style={{ color: '#FFFFFF' }}>
-              Latest Announcements
-            </h2>
+            <div className="section-kicker">Circulars &amp; Notices</div>
+            <h2 className="section-title">News, Events &amp; Updates</h2>
             <div className="gold-divider" />
           </RevealSection>
 
           {effectiveAnnouncements.length === 0 ? (
             <div className="card card-gold" style={{ textAlign: 'center', padding: '2.25rem' }}>
-              <Calendar size={32} color="#C9A34E" style={{ margin: '0 auto 0.6rem' }} />
-              <h4>No Public Announcements Posted Yet</h4>
+              <Calendar size={30} color="#B69A62" style={{ margin: '0 auto 0.6rem' }} />
+              <h4>No Announcements Published Yet</h4>
               <p style={{ color: 'var(--text-muted)', marginBottom: 0 }}>
-                Important notices, admission dates, and examination circulars will appear here.
+                Verified institutional circulars, admission notices, and schedules will appear here.
               </p>
             </div>
           ) : (
-            <StaggerContainer className="announcements-grid">
-              {effectiveAnnouncements.slice(0, 6).map((ann) => (
-                <StaggerItem key={ann.id} className="program-dark-card">
+            <div className="updates-grid">
+              {effectiveAnnouncements.slice(0, 6).map((ann, idx) => (
+                <RevealSection key={ann.id} delay={idx * 0.04} className="update-editorial-card">
                   <div
                     style={{
                       display: 'flex',
@@ -614,52 +608,54 @@ export default function HomePage() {
                       alignItems: 'center',
                       gap: '0.5rem',
                       flexWrap: 'wrap',
-                      marginBottom: '0.6rem'
+                      marginBottom: '0.55rem'
                     }}
                   >
-                    <span className="badge badge-gold" style={{ color: '#E5CA84' }}>
-                      {ann.category || 'Notice'}
-                    </span>
+                    <span className="badge badge-gold">{ann.category || 'Notice'}</span>
                     <span
                       style={{
                         fontSize: '0.78rem',
-                        color: '#CBD5E1',
+                        color: 'var(--text-muted)',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '4px'
                       }}
                     >
-                      {ann.isPinned && <Pin size={13} color="#C9A34E" />}
+                      {ann.isPinned && <Pin size={13} color="#B69A62" />}
                       {ann.eventDate || formatDate(ann.createdAt)}
                     </span>
                   </div>
-                  <h4 style={{ fontSize: '1.25rem', color: '#FFFFFF' }}>{ann.title}</h4>
-                  <p style={{ color: '#CBD5E1', fontSize: '0.9rem', marginBottom: 0 }}>
+                  <h3 style={{ fontSize: '1.28rem', marginBottom: '0.35rem' }}>{ann.title}</h3>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: 0 }}>
                     {ann.content}
                   </p>
-                </StaggerItem>
+                </RevealSection>
               ))}
-            </StaggerContainer>
+            </div>
           )}
         </div>
       </section>
 
-      {/* I. CONTACT SECTION */}
-      <section id="contact" className="section-pad islamic-pattern-bg">
+      {/* =====================================================================
+          SECTION 08 — CONTACT & FOOTER
+          ===================================================================== */}
+      <section id="contact" className="section-pad contact-band">
         <div className="container">
           <RevealSection className="section-header">
             <div className="section-kicker">Reach Our Campus</div>
-            <h2 className="section-title">Contact & Campus Location</h2>
+            <h2 className="section-title">Contact &amp; Campus Location</h2>
             <div className="gold-divider" />
           </RevealSection>
 
           <div className="contact-grid">
             <RevealSection className="contact-info-col">
-              <div className="card card-gold card-hover">
-                <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Madrasa Office Details</h3>
+              <div className="card card-gold">
+                <h3 style={{ fontSize: '1.48rem', marginBottom: '1rem' }}>
+                  {effectiveContent.institutionName}
+                </h3>
                 <div className="contact-detail-list">
                   <div className="contact-detail-item">
-                    <MapPin size={20} color="#C9A34E" style={{ flexShrink: 0 }} />
+                    <MapPin size={19} color="#B69A62" style={{ flexShrink: 0, marginTop: '2px' }} />
                     <div>
                       <strong>Address</strong>
                       <p>
@@ -670,21 +666,21 @@ export default function HomePage() {
                     </div>
                   </div>
                   <div className="contact-detail-item">
-                    <Phone size={20} color="#C9A34E" style={{ flexShrink: 0 }} />
+                    <Phone size={18} color="#B69A62" style={{ flexShrink: 0, marginTop: '2px' }} />
                     <div>
                       <strong>Phone Number</strong>
                       <p>{effectiveContent.contact.phone}</p>
                     </div>
                   </div>
                   <div className="contact-detail-item">
-                    <Mail size={20} color="#C9A34E" style={{ flexShrink: 0 }} />
+                    <Mail size={18} color="#B69A62" style={{ flexShrink: 0, marginTop: '2px' }} />
                     <div>
                       <strong>Official Email</strong>
                       <p>{effectiveContent.contact.email}</p>
                     </div>
                   </div>
                   <div className="contact-detail-item">
-                    <Clock size={20} color="#C9A34E" style={{ flexShrink: 0 }} />
+                    <Clock size={18} color="#B69A62" style={{ flexShrink: 0, marginTop: '2px' }} />
                     <div>
                       <strong>Office Hours</strong>
                       <p>{effectiveContent.contact.officeHours}</p>
@@ -700,14 +696,14 @@ export default function HomePage() {
                     className="btn btn-primary"
                     style={{ width: '100%', marginTop: '1.25rem' }}
                   >
-                    <MessageCircle size={18} /> Contact via WhatsApp
+                    <MessageCircle size={17} /> Contact via WhatsApp
                   </a>
                 )}
               </div>
 
-              <div className="map-frame-card card-gold">
+              <div className="map-frame-card">
                 <iframe
-                  title="Madrasa Al Shaikh Mahfooz Qasmi Location Map"
+                  title="Madrasa Al-Shaikh Mahfooz Qasmi Location Map"
                   src={effectiveContent.contact.mapsEmbedUrl}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
@@ -717,10 +713,10 @@ export default function HomePage() {
             </RevealSection>
 
             <RevealSection delay={0.08} className="card card-gold">
-              <h3 style={{ fontSize: '1.5rem', marginBottom: '0.4rem' }}>Send an Enquiry</h3>
+              <h3 style={{ fontSize: '1.48rem', marginBottom: '0.4rem' }}>Send an Enquiry</h3>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.25rem' }}>
-                Have a question about admissions, curriculum, or visiting the Madrasa? Write to us
-                directly.
+                For admissions, curriculum inquiries, or campus visits, please write to the Madrasa
+                office below.
               </p>
 
               <form onSubmit={handleContactSubmit} className="form-grid">
@@ -785,8 +781,8 @@ export default function HomePage() {
                   />
                 </div>
                 <div className="form-group full-width">
-                  <button type="submit" className="btn btn-navy" disabled={submittingContact}>
-                    <Send size={16} />
+                  <button type="submit" className="btn btn-primary" disabled={submittingContact}>
+                    <Send size={15} />
                     {submittingContact ? 'Sending Enquiry...' : 'Submit Enquiry'}
                   </button>
                 </div>
@@ -810,10 +806,10 @@ export default function HomePage() {
           >
             <motion.div
               className="modal-panel modal-panel-lg"
-              initial={{ opacity: 0, scale: 0.94, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94 }}
-              transition={{ duration: 0.24 }}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.22 }}
               onClick={(e) => e.stopPropagation()}
               style={{ padding: '1.25rem' }}
             >
@@ -844,7 +840,7 @@ export default function HomePage() {
                         width: '100%',
                         height: '100%',
                         border: 0,
-                        borderRadius: '10px'
+                        borderRadius: '6px'
                       }}
                       allowFullScreen
                     />
@@ -853,7 +849,7 @@ export default function HomePage() {
                   <video
                     src={lightboxItem.url}
                     controls
-                    style={{ width: '100%', borderRadius: '10px' }}
+                    style={{ width: '100%', borderRadius: '6px' }}
                   />
                 )
               ) : (
@@ -862,9 +858,9 @@ export default function HomePage() {
                   alt={lightboxItem.title}
                   style={{
                     width: '100%',
-                    maxHeight: '70vh',
+                    maxHeight: '72vh',
                     objectFit: 'contain',
-                    borderRadius: '10px'
+                    borderRadius: '6px'
                   }}
                 />
               )}
@@ -880,15 +876,6 @@ export default function HomePage() {
     </div>
   );
 }
-
-const heroItemVariants = {
-  hidden: { opacity: 0, y: 18 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] }
-  }
-};
 
 function StatTile({ value, label }) {
   return (
