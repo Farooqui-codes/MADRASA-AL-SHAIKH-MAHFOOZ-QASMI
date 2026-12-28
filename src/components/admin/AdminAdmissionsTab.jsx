@@ -14,6 +14,7 @@ import StatusBadge from '../common/StatusBadge';
 import EmptyState from '../common/EmptyState';
 import PrintableAdmissionForm from '../common/PrintableAdmissionForm';
 import { useToast } from '../../contexts/ToastContext';
+import { useDemo } from '../../contexts/DemoContext';
 import { ADMISSION_STATUSES } from '../../constants/institutionalData';
 import {
   approveAdmissionAndConvert,
@@ -35,6 +36,7 @@ export default function AdminAdmissionsTab({
   const [processing, setProcessing] = useState(false);
   const printRef = useRef(null);
 
+  const { demoActive, demoStore, setDemoStore } = useDemo();
   const toast = useToast();
 
   const filtered = useMemo(() => {
@@ -59,6 +61,19 @@ export default function AdminAdmissionsTab({
 
   const handleStatusChange = async (status) => {
     if (!selected) return;
+    if (demoActive) {
+      setDemoStore((prev) => ({
+        ...prev,
+        admissions: prev.admissions.map((a) =>
+          a.applicationId === selected.applicationId
+            ? { ...a, status, adminRemarks: remarks }
+            : a
+        )
+      }));
+      setSelected({ ...selected, status, adminRemarks: remarks });
+      toast.success(`Demo Mode: Application ${selected.applicationId} marked as ${status}.`);
+      return;
+    }
     setProcessing(true);
     try {
       await updateAdmissionStatus(selected.applicationId, status, remarks);
@@ -74,6 +89,58 @@ export default function AdminAdmissionsTab({
 
   const handleApproveAndConvert = async () => {
     if (!selected) return;
+    if (demoActive) {
+      if (selected.generatedStudentId) {
+        toast.info(`Already converted to ${selected.generatedStudentId}`);
+        return;
+      }
+      const teacher = teachers.find((t) => t.id === assignedTeacherId);
+      const nextNum = demoStore.students.length + 1;
+      const newId = `MSMQ-2026-${String(nextNum).padStart(4, '0')}`;
+      setDemoStore((prev) => {
+        const newStudent = {
+          id: newId,
+          studentId: newId,
+          studentName: selected.studentName,
+          dob: selected.dob || '',
+          gender: selected.gender || 'Male',
+          fatherName: selected.fatherName || '',
+          motherName: selected.motherName || '',
+          mobile: selected.mobile || '',
+          program: selected.applyingFor || '',
+          assignedTeacherId: teacher?.id || '',
+          assignedTeacherName: teacher?.name || '',
+          status: 'Active',
+          address: selected.address || '',
+          city: selected.city || 'Malegaon',
+          state: selected.state || 'Maharashtra',
+          pinCode: selected.pinCode || '',
+          admissionDate: new Date().toISOString().slice(0, 10)
+        };
+        return {
+          ...prev,
+          students: [newStudent, ...prev.students],
+          admissions: prev.admissions.map((a) =>
+            a.applicationId === selected.applicationId
+              ? {
+                  ...a,
+                  status: 'Approved',
+                  generatedStudentId: newId,
+                  adminRemarks: remarks || 'Approved in Demo Mode.'
+                }
+              : a
+          )
+        };
+      });
+      toast.success(`Demo Mode: Approved & generated Student ID ${newId}.`);
+      setSelected({
+        ...selected,
+        status: 'Approved',
+        generatedStudentId: newId,
+        adminRemarks: remarks
+      });
+      return;
+    }
     setProcessing(true);
     try {
       const teacher = teachers.find((t) => t.id === assignedTeacherId);

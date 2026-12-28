@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Megaphone, Plus, Trash2, Edit, X } from 'lucide-react';
 import EmptyState from '../common/EmptyState';
 import { useToast } from '../../contexts/ToastContext';
+import { useDemo } from '../../contexts/DemoContext';
 import { ANNOUNCEMENT_CATEGORIES } from '../../constants/institutionalData';
 import { saveAnnouncement, deleteAnnouncement } from '../../services/adminService';
 import { formatDate } from '../../utils/formatters';
@@ -20,6 +21,7 @@ export default function AdminAnnouncementsTab({ announcements = [], onRefresh })
   const [editId, setEditId] = useState(null);
   const [form, setForm] = useState(BLANK_ANN);
   const [saving, setSaving] = useState(false);
+  const { demoActive, setDemoStore } = useDemo();
   const toast = useToast();
 
   const openAdd = () => {
@@ -39,6 +41,32 @@ export default function AdminAnnouncementsTab({ announcements = [], onRefresh })
     if (!form.title.trim() || !form.content.trim()) {
       return toast.error('Title and announcement content are required.');
     }
+    if (demoActive) {
+      setDemoStore((prev) => {
+        if (editId) {
+          return {
+            ...prev,
+            announcements: prev.announcements.map((a) =>
+              a.id === editId ? { ...a, ...form } : a
+            )
+          };
+        }
+        return {
+          ...prev,
+          announcements: [
+            {
+              ...form,
+              id: `demo-ann-${Date.now()}`,
+              createdAt: { seconds: Math.floor(Date.now() / 1000) }
+            },
+            ...prev.announcements
+          ]
+        };
+      });
+      toast.success('Demo Mode: Announcement saved.');
+      setModalOpen(false);
+      return;
+    }
     setSaving(true);
     try {
       await saveAnnouncement(form, editId);
@@ -53,6 +81,14 @@ export default function AdminAnnouncementsTab({ announcements = [], onRefresh })
   };
 
   const handleDelete = async (id) => {
+    if (demoActive) {
+      setDemoStore((prev) => ({
+        ...prev,
+        announcements: prev.announcements.filter((a) => a.id !== id)
+      }));
+      toast.success('Demo Mode: Announcement deleted.');
+      return;
+    }
     try {
       await deleteAnnouncement(id);
       toast.success('Announcement deleted.');

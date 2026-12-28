@@ -96,12 +96,12 @@ export default function Footer({ siteContent = DEFAULT_SITE_CONTENT }) {
               Quick Links
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '0.55rem' }}>
-              <li><a href="/#hero" style={footerLinkStyle}>Home</a></li>
-              <li><a href="/#about" style={footerLinkStyle}>About the Madrasa</a></li>
-              <li><a href="/#programs" style={footerLinkStyle}>Educational Programs</a></li>
-              <li><a href="/#gallery" style={footerLinkStyle}>Campus Gallery</a></li>
-              <li><a href="/#announcements" style={footerLinkStyle}>Latest Announcements</a></li>
-              <li><a href="/#contact" style={footerLinkStyle}>Contact Us</a></li>
+              <li><Link to="/#hero" style={footerLinkStyle}>Home</Link></li>
+              <li><Link to="/#about" style={footerLinkStyle}>About the Madrasa</Link></li>
+              <li><Link to="/#programs" style={footerLinkStyle}>Educational Programs</Link></li>
+              <li><Link to="/#gallery" style={footerLinkStyle}>Campus Gallery</Link></li>
+              <li><Link to="/#announcements" style={footerLinkStyle}>Latest Announcements</Link></li>
+              <li><Link to="/#contact" style={footerLinkStyle}>Contact Us</Link></li>
             </ul>
           </div>
 
